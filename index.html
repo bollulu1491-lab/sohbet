@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vadi — Sohbet ve Hikaye</title>
+  <title>Vadi</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -16,426 +16,327 @@
     };
   </script>
   <style>
-    * { box-sizing: border-box; }
-    .glass { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
-    .scroll-thin::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
-    .chat-bg-dark {
-      background-color: #0b141a;
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 75%, rgba(20, 184, 166, 0.07), transparent 45%);
-    }
-    .chat-bg-light {
-      background-color: #efeae2;
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(16, 185, 129, 0.08), transparent 40%),
-        radial-gradient(circle at 80% 75%, rgba(59, 130, 246, 0.06), transparent 45%);
-    }
-    .story-ring {
-      background: linear-gradient(135deg, #10b981, #06b6d4, #8b5cf6);
-      padding: 2.5px;
-    }
+    * { -webkit-tap-highlight-color: transparent; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
   </style>
 </head>
-<body class="h-dvh overflow-hidden bg-slate-100 dark:bg-[#0b141a] text-slate-900 dark:text-slate-100 font-sans antialiased">
+<body class="bg-slate-100 dark:bg-[#0b141a] text-slate-900 dark:text-slate-100 antialiased selection:bg-emerald-500/20">
 
-  <!-- Bildirim Kutusu -->
-  <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-sm font-medium shadow-2xl border border-white/10"></div>
+  <!-- Toast Bildirim -->
+  <div id="toast" class="fixed top-4 right-4 z-[100] hidden max-w-xs rounded-2xl bg-slate-900 dark:bg-emerald-600 text-white px-4 py-2.5 text-xs font-semibold shadow-xl"></div>
 
   <!-- Giriş / Kayıt Ekranı -->
-  <div id="authScreen" class="h-full w-full flex items-center justify-center p-4 bg-gradient-to-br from-emerald-950 via-slate-950 to-teal-950">
-    <div class="w-full max-w-md glass bg-white/95 dark:bg-[#111b21]/90 rounded-3xl p-7 shadow-2xl border border-slate-200/70 dark:border-white/10">
-      <div class="flex items-center justify-between mb-6">
-        <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-bold text-xl shadow-lg">V</div>
-          <div>
-            <h1 class="text-xl font-bold tracking-tight">Vadi</h1>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Gerçek kullanıcı sohbet ve hikaye ağı</p>
-          </div>
-        </div>
-        <span id="authModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-500">Yerel + Sekme</span>
+  <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-[#111b21] border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="mx-auto w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-xl font-black shadow-lg">V</div>
+        <h1 class="text-2xl font-black tracking-tight">Vadi</h1>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Hızlı mesajlaşma, hikayeler ve şifreli gruplar</p>
       </div>
 
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-[#202c33] mb-5">
-        <button id="tabLogin" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#111b21] shadow cursor-pointer relative z-10">Giriş Yap</button>
-        <button id="tabRegister" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-pointer relative z-10">Kayıt Ol</button>
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-slate-100 dark:bg-[#202c33]">
+        <button id="tabLogin" type="button" onclick="switchAuthTab('login')" class="py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111b21] shadow">Giriş Yap</button>
+        <button id="tabRegister" type="button" onclick="switchAuthTab('register')" class="py-2 rounded-xl text-xs font-bold text-slate-500">Kayıt Ol</button>
       </div>
 
-      <!-- Giriş Formu -->
-      <form id="loginForm" class="space-y-3.5">
+      <form id="loginForm" class="space-y-3" autocomplete="off">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-posta veya Kullanıcı Adı</label>
-          <input id="loginIdentifier" type="text" required placeholder="ornek@mail.com veya @kullanici" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kullanıcı Adı (@handle)</label>
+          <input id="loginHandle" type="text" required autocomplete="off" placeholder="@ayse veya ayse" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Şifre</label>
-          <input id="loginPassword" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Şifre</label>
+          <input id="loginPassword" type="password" required autocomplete="new-password" placeholder="••••••••" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <p id="loginError" class="hidden text-xs text-rose-500 font-medium"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg shadow-emerald-600/25">Giriş Yap</button>
+        <p id="authError" class="text-xs text-rose-500 font-medium min-h-[16px]"></p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg transition">Giriş Yap</button>
       </form>
 
-      <!-- Kayıt Formu -->
-      <form id="registerForm" class="hidden space-y-3">
+      <form id="registerForm" class="space-y-3 hidden" autocomplete="off">
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Ad Soyad</label>
-          <input id="regName" type="text" required placeholder="Ayşe Yılmaz" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Ad Soyad</label>
+          <input id="regName" type="text" required autocomplete="off" placeholder="Ayşe Yılmaz" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">E-posta</label>
-          <input id="regEmail" type="email" required placeholder="ayse@mail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Kullanıcı Adı</label>
+          <input id="regHandle" type="text" required autocomplete="off" placeholder="@ayse" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Kullanıcı Adı</label>
-          <input id="regHandle" type="text" required placeholder="@ayse" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Şifre</label>
+          <input id="regPassword" type="password" required minlength="4" autocomplete="new-password" placeholder="En az 4 karakter" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Şifre (en az 6 karakter)</label>
-          <input id="regPassword" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] border border-transparent focus:border-emerald-500 outline-none text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">Avatar Seç</label>
-          <div class="flex items-center gap-2 flex-wrap">
-            <div id="avatarPicker" class="flex items-center gap-2 flex-wrap"></div>
-            <label class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] hover:bg-slate-200/70 dark:hover:bg-[#2a3942] text-xs font-semibold text-emerald-500 cursor-pointer transition">
-              📷 Kendi Resmin
-              <input id="regAvatarInput" type="file" accept="image/*" onchange="handleAvatarUpload(event, 'register')" class="hidden" />
+          <label class="block text-[11px] font-semibold text-slate-500 mb-1">Profil Fotoğrafı (İsteğe Bağlı)</label>
+          <div class="flex items-center gap-3">
+            <img id="regAvatarPreview" src="" alt="V" class="w-12 h-12 rounded-full object-cover bg-emerald-600 text-white shrink-0" />
+            <label class="flex-1 py-2 px-3 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold text-center cursor-pointer hover:bg-slate-50 dark:hover:bg-[#202c33] transition">
+              Fotoğraf Seç
+              <input id="regAvatarInput" type="file" accept="image/*" onchange="handleRegisterAvatarSelect(event)" class="hidden" />
             </label>
+            <button id="regAvatarClear" type="button" onclick="clearRegisterAvatar()" class="hidden px-2.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-semibold">Sil</button>
           </div>
         </div>
-        <p id="registerError" class="hidden text-xs text-rose-500 font-medium"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow-lg shadow-emerald-600/25">Hesap Oluştur</button>
+        <p id="regError" class="text-xs text-rose-500 font-medium min-h-[16px]"></p>
+        <button type="submit" class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-lg transition">Hesap Oluştur</button>
       </form>
     </div>
   </div>
 
   <!-- Ana Uygulama -->
-  <div id="appShell" class="hidden h-full w-full flex overflow-hidden">
-    <!-- Sol Panel -->
-    <aside class="w-full md:w-[370px] shrink-0 h-full flex flex-col bg-white/95 dark:bg-[#111b21] border-r border-slate-200 dark:border-slate-800">
-      <!-- Üst Bar -->
-      <div class="px-4 py-3 flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800">
-        <button onclick="openProfileModal()" class="flex items-center gap-2.5 min-w-0 text-left">
-          <img id="myAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover ring-2 ring-emerald-500/40" />
+  <div id="appScreen" class="hidden h-screen w-full flex flex-col md:flex-row overflow-hidden">
+    <!-- Sol Kenar Çubuğu -->
+    <aside id="sidebar" class="w-full md:w-80 lg:w-96 h-full flex flex-col bg-white dark:bg-[#111b21] border-r border-slate-200 dark:border-slate-800 shrink-0">
+      <!-- Üst Profil Barı -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" onclick="openProfileAvatarModal()" title="Profil fotoğrafını değiştir" class="relative group shrink-0 rounded-full">
+            <img id="meAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover bg-slate-200 shrink-0 ring-2 ring-transparent group-hover:ring-emerald-500 transition" />
+            <span class="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-emerald-600 text-white text-[9px] flex items-center justify-center shadow">✎</span>
+          </button>
           <div class="min-w-0">
-            <div id="myName" class="text-sm font-semibold truncate"></div>
-            <div id="connStatus" class="text-[11px] text-emerald-500 truncate">Çevrimiçi</div>
+            <div id="meName" class="text-sm font-bold truncate"></div>
+            <div id="meHandle" class="text-[11px] text-slate-500 truncate"></div>
           </div>
-        </button>
-        <div class="flex items-center gap-1.5">
-          <button onclick="openStoryModal()" title="Hikaye Paylaş" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 hover:bg-emerald-500/25 text-xs font-semibold">+ Hikaye</button>
-          <button onclick="toggleTheme()" title="Tema Değiştir" class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33] flex items-center justify-center text-sm">🌓</button>
-          <button id="logoutBtn" type="button" onclick="logout()" title="Çıkış Yap" aria-label="Çıkış Yap" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 flex items-center justify-center text-base font-bold shrink-0 cursor-pointer relative z-10">⎋</button>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" onclick="toggleTheme()" title="Tema" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33] text-sm">🌓</button>
+          <button type="button" onclick="logout()" title="Çıkış" class="px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-semibold">Çıkış</button>
         </div>
       </div>
 
-      <!-- Arama -->
-      <div class="p-3 border-b border-slate-200/70 dark:border-slate-800 space-y-2">
-        <input id="searchInput" oninput="renderChatList()" type="text" placeholder="Kullanıcı veya sohbet ara..." class="w-full px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-sm outline-none focus:ring-2 focus:ring-emerald-500/40" />
-        <form onsubmit="addFriendByHandle(event)" class="flex items-center gap-1.5">
-          <input id="friendHandleInput" type="text" placeholder="@kullanici ile arkadaş ekle" class="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs outline-none focus:ring-2 focus:ring-emerald-500/40" />
-          <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shrink-0 transition">Ekle</button>
-        </form>
+      <!-- Hikayeler Şeridi -->
+      <div class="px-3 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-3 overflow-x-auto custom-scroll">
+        <button type="button" onclick="openStoryModal()" class="flex flex-col items-center gap-1 shrink-0">
+          <div class="w-12 h-12 rounded-full border-2 border-dashed border-emerald-500 flex items-center justify-center text-lg font-bold text-emerald-600">+</div>
+          <span class="text-[10px] font-medium">Hikaye</span>
+        </button>
+        <div id="storiesBar" class="flex items-center gap-3"></div>
       </div>
 
       <!-- Sekmeler -->
-      <div class="grid grid-cols-2 px-3 pt-2 gap-1">
-        <button id="navChats" onclick="switchNav('chats')" class="py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-500">Sohbetler</button>
-        <button id="navStories" onclick="switchNav('stories')" class="py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#202c33]">Hikayeler</button>
+      <div class="grid grid-cols-4 gap-1 p-2 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold">
+        <button id="navGeneral" type="button" onclick="switchNav('general')" class="py-2 rounded-xl bg-emerald-600 text-white">Genel</button>
+        <button id="navChats" type="button" onclick="switchNav('chats')" class="py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33]">Sohbet</button>
+        <button id="navGroups" type="button" onclick="switchNav('groups')" class="py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33]">Gruplar</button>
+        <button id="navRequests" type="button" onclick="switchNav('requests')" class="py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33] relative">
+          İstekler
+          <span id="reqBadge" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px]">0</span>
+        </button>
       </div>
 
-      <!-- Gizlenen Sohbetleri Geri Al Çubuğu -->
-      <div id="hiddenChatsBar" class="hidden px-3 pt-2">
-        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-2xl bg-slate-100 dark:bg-[#202c33]/80 border border-slate-200/70 dark:border-slate-700/70">
-          <span id="hiddenChatsCount" class="text-xs text-slate-600 dark:text-slate-300 font-medium"></span>
-          <button type="button" onclick="toggleHiddenChatsDrawer()" class="text-xs font-semibold text-emerald-500 hover:underline">Geri Al</button>
-        </div>
-        <div id="hiddenChatsDrawer" class="hidden mt-1.5 p-2 rounded-2xl bg-slate-50 dark:bg-[#182229] border border-slate-200/70 dark:border-slate-800 space-y-1 max-h-40 overflow-y-auto scroll-thin"></div>
-      </div>
-
-      <!-- Sohbet Listesi -->
-      <div id="chatListView" class="flex-1 overflow-y-auto scroll-thin p-2 space-y-1"></div>
-
-      <!-- Hikaye Listesi -->
-      <div id="storiesListView" class="hidden flex-1 overflow-y-auto scroll-thin p-3 space-y-2"></div>
+      <!-- Liste İçeriği -->
+      <div id="sidebarContent" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-2"></div>
     </aside>
 
     <!-- Sağ Sohbet Alanı -->
-    <main id="chatPane" class="hidden md:flex flex-1 flex-col h-full min-h-0 chat-bg-light dark:chat-bg-dark relative overflow-hidden">
-      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-6 text-center">
-        <div class="w-16 h-16 rounded-3xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-2xl font-bold mb-3">V</div>
-        <h2 class="text-lg font-semibold">Bir sohbet seçin</h2>
-        <p class="text-sm text-slate-500 dark:text-slate-400 max-w-sm mt-1">Sol listeden kayıtlı bir kullanıcı seçerek mesajlaşmaya başlayın veya yeni bir hikaye paylaşın.</p>
+    <main id="chatPanel" class="flex-1 flex flex-col h-full bg-[#efeae2] dark:bg-[#0b141a] min-w-0">
+      <!-- Sohbet Başlığı -->
+      <header class="h-16 px-4 bg-white/95 dark:bg-[#111b21]/95 backdrop-blur border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="chatTitle" class="text-sm font-bold truncate">Genel Sohbet</div>
+          <div id="chatSubtitle" class="text-[11px] text-slate-500 truncate hidden sm:block">Herkese açık akış</div>
+        </div>
+        <div id="headerActions" class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end"></div>
+      </header>
+
+      <!-- Mesaj Listesi -->
+      <div id="messagesList" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-2.5"></div>
+
+      <!-- Medya Önizleme -->
+      <div id="attachmentPreview" class="hidden px-4 py-2 bg-white dark:bg-[#111b21] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <div id="attachmentPreviewContent" class="flex items-center gap-2 text-xs truncate"></div>
+        <button type="button" onclick="clearPendingAttachment()" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Kaldır</button>
       </div>
 
-      <div id="activeChatView" class="hidden flex-1 flex flex-col h-full min-h-0 overflow-hidden">
-        <!-- Sohbet Başlığı -->
-        <div class="px-4 py-3 flex items-center justify-between glass bg-white/85 dark:bg-[#202c33]/90 border-b border-slate-200/70 dark:border-slate-800 shrink-0">
-          <div class="flex items-center gap-3 min-w-0">
-            <button onclick="closeMobileChat()" class="md:hidden w-8 h-8 rounded-lg hover:bg-slate-200/60 dark:hover:bg-white/10">←</button>
-            <img id="peerAvatar" src="" alt="" class="w-10 h-10 rounded-full object-cover" />
-            <div class="min-w-0">
-              <div id="peerName" class="text-sm font-semibold truncate"></div>
-              <div id="peerHandle" class="text-xs text-slate-500 dark:text-slate-400 truncate"></div>
-            </div>
-          </div>
-        </div>
+      <!-- Emoji Paneli -->
+      <div id="emojiPicker" class="hidden px-4 py-2 bg-white dark:bg-[#111b21] border-t border-slate-200 dark:border-slate-800 flex flex-wrap gap-1.5"></div>
 
-        <!-- Mesajlar -->
-        <div id="messagesContainer" class="flex-1 overflow-y-auto scroll-thin p-4 space-y-2.5 min-h-0"></div>
-
-        <!-- Yanıt / Düzenleme Çubuğu -->
-        <div id="replyBar" class="hidden px-4 py-2 bg-slate-100/95 dark:bg-[#182229] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs shrink-0">
-          <div class="min-w-0">
-            <span id="replyLabel" class="font-semibold text-emerald-500"></span>
-            <p id="replyPreview" class="text-slate-500 dark:text-slate-400 truncate"></p>
-          </div>
-          <button onclick="cancelReply()" class="text-slate-500 hover:text-rose-500 px-2">✕</button>
-        </div>
-
-        <!-- Emoji Seçici -->
-        <div id="emojiPicker" class="hidden px-3 py-2 bg-white/95 dark:bg-[#182229] border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5 flex-wrap shrink-0">
-          <button type="button" onclick="insertEmoji('😊')" class="text-xl hover:scale-125 transition px-1">😊</button>
-          <button type="button" onclick="insertEmoji('😂')" class="text-xl hover:scale-125 transition px-1">😂</button>
-          <button type="button" onclick="insertEmoji('❤️')" class="text-xl hover:scale-125 transition px-1">❤️</button>
-          <button type="button" onclick="insertEmoji('👍')" class="text-xl hover:scale-125 transition px-1">👍</button>
-          <button type="button" onclick="insertEmoji('🔥')" class="text-xl hover:scale-125 transition px-1">🔥</button>
-          <button type="button" onclick="insertEmoji('😮')" class="text-xl hover:scale-125 transition px-1">😮</button>
-          <button type="button" onclick="insertEmoji('😢')" class="text-xl hover:scale-125 transition px-1">😢</button>
-          <button type="button" onclick="insertEmoji('🙏')" class="text-xl hover:scale-125 transition px-1">🙏</button>
-          <button type="button" onclick="insertEmoji('🎉')" class="text-xl hover:scale-125 transition px-1">🎉</button>
-          <button type="button" onclick="insertEmoji('✨')" class="text-xl hover:scale-125 transition px-1">✨</button>
-        </div>
-
-        <!-- Seçili Medya / Ses Önizleme -->
-        <div id="draftMediaBar" class="hidden px-4 py-2 bg-slate-100/95 dark:bg-[#182229] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shrink-0">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <img id="draftImgPreview" src="" alt="" class="hidden w-12 h-12 rounded-xl object-cover shrink-0" />
-            <video id="draftVideoPreview" src="" class="hidden w-12 h-12 rounded-xl object-cover shrink-0 bg-black"></video>
-            <div id="draftAudioBadge" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-500 text-xs font-semibold shrink-0">🎙️ Ses kaydı hazır</div>
-            <span id="draftMediaName" class="text-xs text-slate-600 dark:text-slate-300 truncate"></span>
-          </div>
-          <button type="button" onclick="clearDraftMedia()" class="text-xs font-semibold text-rose-500 hover:underline shrink-0">Kaldır</button>
-        </div>
-
-        <!-- Mesaj Gönderme -->
-        <form id="messageForm" class="p-3 glass bg-white/95 dark:bg-[#202c33]/95 border-t border-slate-200/70 dark:border-slate-800 flex items-center gap-1.5 shrink-0 z-10">
-          <button type="button" onclick="toggleEmojiPicker()" title="Emoji" class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#111b21] flex items-center justify-center text-lg shrink-0">😊</button>
-          <label title="Fotoğraf veya Video" class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#111b21] flex items-center justify-center text-lg cursor-pointer shrink-0">
-            📎
-            <input id="chatMediaInput" type="file" accept="image/*,video/*" onchange="handleChatMediaChange(event)" class="hidden" />
-          </label>
-          <button id="recordBtn" type="button" onclick="toggleVoiceRecording()" title="Ses Kaydı" class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-[#111b21] flex items-center justify-center text-lg shrink-0 transition">🎙️</button>
-          <input id="messageInput" type="text" placeholder="Mesaj yazın..." class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#111b21] text-sm outline-none focus:ring-2 focus:ring-emerald-500/40" />
-          <button type="submit" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition shrink-0">Gönder</button>
-        </form>
-      </div>
+      <!-- Mesaj Yazma Alanı -->
+      <form id="composerForm" onsubmit="sendMessage(event)" class="p-3 bg-white dark:bg-[#111b21] border-t border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
+        <button type="button" onclick="toggleEmojiPicker()" class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-[#202c33] text-lg" title="Emoji">😊</button>
+        <label class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-[#202c33] text-lg cursor-pointer" title="Fotoğraf / Video">
+          📎
+          <input id="mediaInput" type="file" accept="image/*,video/*" class="hidden" onchange="handleMediaSelect(event)" />
+        </label>
+        <button id="recordBtn" type="button" onclick="toggleAudioRecording()" class="p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-[#202c33] text-lg" title="Ses Kaydı">🎤</button>
+        <input id="messageInput" type="text" placeholder="Bir mesaj yaz..." class="flex-1 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-4 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500" />
+        <button type="submit" class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold">Gönder</button>
+      </form>
     </main>
   </div>
 
-  <!-- Mesaj Silme Seçim Modalı -->
-  <div id="deleteMsgModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="w-full max-w-xs bg-white dark:bg-[#111b21] rounded-3xl p-5 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-2.5">
-      <h3 class="text-sm font-bold text-center mb-2">Mesajı sil</h3>
-      <button id="deleteForMeBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] hover:bg-slate-200 dark:hover:bg-[#2a3942] text-sm font-semibold">Benden sil</button>
-      <button id="deleteForEveryoneBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-sm font-semibold">Herkesten sil</button>
-      <button type="button" onclick="closeDeleteMsgModal()" class="w-full py-2 rounded-xl text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-[#202c33]">İptal</button>
-    </div>
+  <!-- Genel Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="modalBox" class="w-full max-w-md rounded-3xl bg-white dark:bg-[#111b21] border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4"></div>
   </div>
 
-  <!-- Hikaye Paylaşma Modalı -->
-  <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-[#111b21] rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold">Hikaye Paylaş</h3>
-        <button onclick="closeStoryModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-[#202c33]">✕</button>
-      </div>
-      <form id="storyForm" class="space-y-3.5">
-        <textarea id="storyText" rows="3" placeholder="Bugün neler oluyor? (İsteğe bağlı)" class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-[#202c33] text-sm outline-none focus:ring-2 focus:ring-emerald-500/40"></textarea>
+  <!-- Tam Ekran Hikaye Oynatıcı -->
+  <div id="storyViewer" class="fixed inset-0 z-[90] hidden bg-black/95 text-white flex flex-col items-center justify-center p-4 select-none">
+    <div class="w-full max-w-md h-[84vh] max-h-[760px] rounded-3xl bg-slate-900 border border-white/10 overflow-hidden relative flex flex-col shadow-2xl">
+      <!-- İlerleme Çubukları -->
+      <div id="storyProgressBars" class="absolute top-3 left-3 right-3 z-20 flex gap-1.5"></div>
 
-        <!-- Resim / Video Seçici -->
-        <div class="space-y-2">
-          <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#202c33] hover:bg-slate-200/70 dark:hover:bg-[#2a3942] cursor-pointer transition">
-            <span class="text-xs font-semibold text-emerald-500">📷 Resim veya Video Ekle</span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">JPG, PNG, MP4, WebM</span>
-            <input id="storyMediaInput" type="file" accept="image/*,video/*" onchange="handleStoryMediaChange(event)" class="hidden" />
-          </label>
-
-          <div id="storyMediaPreviewWrap" class="hidden relative rounded-2xl overflow-hidden bg-black border border-slate-200 dark:border-slate-800">
-            <img id="storyPreviewImg" src="" alt="" class="hidden w-full max-h-56 object-contain" />
-            <video id="storyPreviewVideo" src="" controls playsinline class="hidden w-full max-h-56 object-contain"></video>
-            <button type="button" onclick="clearStoryMedia()" class="absolute top-2 right-2 px-2.5 py-1 rounded-full bg-black/75 hover:bg-black text-white text-xs font-semibold">Kaldır</button>
+      <!-- Hikaye Üst Bilgi -->
+      <div class="relative z-20 pt-7 px-4 pb-3 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img id="storyAuthorAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover ring-2 ring-emerald-500" />
+          <div class="min-w-0">
+            <div id="storyAuthorName" class="text-xs font-bold truncate"></div>
+            <div id="storyTimeLabel" class="text-[10px] text-white/70"></div>
           </div>
         </div>
-
-        <!-- Ses / Müzik Seçici -->
-        <div class="space-y-2">
-          <label class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#202c33] hover:bg-slate-200/70 dark:hover:bg-[#2a3942] cursor-pointer transition">
-            <span class="text-xs font-semibold text-emerald-500">🎵 Ses veya Müzik Ekle</span>
-            <span id="storyAudioLabel" class="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[160px]">MP3, WAV, M4A, OGG</span>
-            <input id="storyAudioInput" type="file" accept="audio/*" onchange="handleStoryAudioChange(event)" class="hidden" />
-          </label>
-
-          <div id="storyAudioPreviewWrap" class="hidden px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-[#202c33] border border-slate-200/70 dark:border-slate-700/70 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span id="storyAudioName" class="text-xs font-semibold truncate"></span>
-              <button type="button" onclick="clearStoryAudio()" class="text-xs font-semibold text-rose-500 hover:underline shrink-0">Kaldır</button>
-            </div>
-            <audio id="storyPreviewAudio" controls class="w-full h-9"></audio>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeStoryModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-[#202c33]">İptal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white">Paylaş</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Hikaye Görüntüleyici -->
-  <div id="storyViewerModal" class="hidden fixed inset-0 z-50 bg-black/90 flex flex-col justify-between py-5">
-    <div class="px-4 flex items-center gap-1.5 mb-3" id="storyProgressBars"></div>
-    <div class="px-4 flex items-center justify-between z-20">
-      <div class="flex items-center gap-2.5">
-        <img id="viewerAvatar" src="" alt="" class="w-9 h-9 rounded-full object-cover ring-2 ring-white/80" />
-        <div class="text-white leading-tight">
-          <div id="viewerAuthor" class="text-sm font-semibold"></div>
-          <div id="viewerTime" class="text-[11px] text-white/75"></div>
-        </div>
+        <button type="button" onclick="closeStoryViewer()" class="px-2.5 py-1 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold">✕</button>
       </div>
-      <div class="flex items-center gap-2">
-        <button id="viewerDeleteBtn" type="button" onclick="deleteCurrentStory()" class="hidden px-3 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition">Hikayeyi Sil</button>
-        <button onclick="closeStoryViewer()" class="w-9 h-9 rounded-full bg-white/15 text-white flex items-center justify-center hover:bg-white/25">✕</button>
-      </div>
-    </div>
 
-    <div class="flex-1 flex flex-col items-center justify-center px-6 gap-4 overflow-hidden">
+      <!-- Hikaye Medya / Metin Alanı -->
       <div
-        id="storyHoldSurface"
-        onpointerdown="pauseStoryHold(event)"
-        onpointerup="resumeStoryHold()"
-        onpointercancel="resumeStoryHold()"
-        onpointerleave="resumeStoryHold()"
-        class="w-full h-full flex flex-col items-center justify-center gap-4 select-none touch-none"
+        id="storyStage"
+        class="relative flex-1 flex items-center justify-center overflow-hidden cursor-pointer"
+        onpointerdown="handleStoryPointerDown(event)"
+        onpointerup="handleStoryPointerUp(event)"
+        onpointercancel="handleStoryPointerUp(event)"
+        onpointerleave="handleStoryPointerUp(event)"
       >
-        <img id="viewerImage" src="" alt="" class="hidden max-h-[62vh] max-w-full rounded-2xl object-contain shadow-2xl pointer-events-none" />
-        <video id="viewerVideo" src="" controls playsinline onended="nextStory()" class="hidden max-h-[62vh] max-w-full rounded-2xl object-contain shadow-2xl bg-black"></video>
-        <audio id="viewerAudio" src="" class="hidden"></audio>
-        <div id="viewerAudioBadge" class="hidden px-3.5 py-1.5 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur-sm">🎵 <span id="viewerAudioName">Müzik çalıyor</span></div>
-        <div id="viewerText" class="max-w-lg text-center text-white text-xl sm:text-2xl font-semibold leading-relaxed pointer-events-none"></div>
+        <div id="storyMediaContainer" class="w-full h-full flex items-center justify-center p-4"></div>
+        <div id="storyPauseBadge" class="hidden absolute top-4 right-4 px-2.5 py-1 rounded-full bg-black/60 text-[11px] font-bold">Duraklatıldı</div>
       </div>
-    </div>
 
-    <div class="px-5 text-center text-xs text-white/80">
-      <span id="viewerSeenCount"></span>
-      <span id="viewerSeenNames" class="ml-1 text-white/60"></span>
-    </div>
-  </div>
-
-  <!-- Profil Modalı -->
-  <div id="profileModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-white dark:bg-[#111b21] rounded-3xl p-6 shadow-2xl border border-slate-200 dark:border-slate-800">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="text-base font-bold">Profilim</h3>
-        <button onclick="closeProfileModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-[#202c33]">✕</button>
+      <!-- Alt Müzik / Ses Çalar -->
+      <div id="storyAudioBar" class="hidden relative z-20 px-4 py-2.5 bg-black/75 border-t border-white/10 flex items-center gap-2">
+        <span class="text-xs font-semibold">🎵</span>
+        <audio id="storyAudioPlayer" controls class="w-full h-8"></audio>
       </div>
-      <form id="profileForm" class="space-y-3">
-        <div class="flex items-center gap-3.5 pb-1">
-          <img id="profAvatarPreview" src="" alt="" class="w-16 h-16 rounded-full object-cover ring-2 ring-emerald-500/40 shrink-0" />
-          <div class="flex flex-wrap gap-2">
-            <label class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 text-xs font-semibold cursor-pointer transition">
-              📷 Fotoğraf Yükle
-              <input id="profAvatarInput" type="file" accept="image/*" onchange="handleAvatarUpload(event, 'profile')" class="hidden" />
-            </label>
-            <button type="button" onclick="resetProfileAvatar()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-medium">Varsayılan</button>
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs text-slate-500 mb-1">Ad Soyad</label>
-          <input id="profName" type="text" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] text-sm outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs text-slate-500 mb-1">Hakkımda</label>
-          <input id="profBio" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-[#202c33] text-sm outline-none" />
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" onclick="closeProfileModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 dark:bg-[#202c33]">Kapat</button>
-          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 text-white">Kaydet</button>
-        </div>
-      </form>
     </div>
   </div>
 
   <script>
-    // --- Sabitler ve Durum ---
     const STORAGE_KEY = 'vadi_state_v1';
-    const CHANNEL_NAME = 'vadi_live_channel_v1';
-    const QUICK_EMOJIS = ['👍', '❤️', '😂', '😮'];
-    const AVATARS = [
-      makeInitialAvatar('A', '#10b981'),
-      makeInitialAvatar('B', '#0ea5e9'),
-      makeInitialAvatar('C', '#8b5cf6'),
-      makeInitialAvatar('D', '#f59e0b'),
-      makeInitialAvatar('E', '#ec4899')
+    const CHANNEL_NAME = 'vadi_sync_v1';
+    const DEFAULT_AVATAR = (() => {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="#059669"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="56" font-weight="800">V</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    })();
+    const EMOJIS = ['😀','😂','😍','🥰','😎','🤩','👍','👏','🙏','🔥','❤️','🎉','😢','🤔','💯','🚀'];
+    const BG_PRESETS = [
+      { name: 'Varsayılan', css: '' },
+      { name: 'Nane', css: 'linear-gradient(135deg,#d1fae5 0%,#ecfdf5 100%)' },
+      { name: 'Gün Batımı', css: 'linear-gradient(135deg,#ffedd5 0%,#fce7f3 100%)' },
+      { name: 'Gece Mavisi', css: 'linear-gradient(135deg,#0f172a 0%,#1e293b 100%)' },
+      { name: 'Zümrüt', css: 'linear-gradient(135deg,#064e3b 0%,#0f172a 100%)' }
     ];
 
-    function makeInitialAvatar(letter, bg = '#10b981') {
-      const ch = String(letter || 'V').trim().charAt(0).toUpperCase() || 'V';
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120"><rect width="120" height="120" rx="60" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="Inter,system-ui,sans-serif" font-size="52" font-weight="700">${ch}</text></svg>`;
-      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
-    }
+    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
 
-    function getUserAvatar(user) {
-      if (user?.avatar && typeof user.avatar === 'string' && user.avatar.trim()) {
-        return user.avatar;
-      }
-      return makeInitialAvatar(user?.name || user?.handle || 'V', '#10b981');
-    }
+    let state = loadState();
+    let activeNav = 'general';
+    let activeTarget = { type: 'general', id: 'general' };
+    let unlockedGroups = {};
+    let pendingAttachment = null;
+    let pendingRegisterAvatar = '';
+    let replyToMessage = null;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let pendingStoryAudio = null;
 
-    function attachAvatarFallback(imgEl, label, bg = '#10b981') {
-      if (!imgEl) return;
-      const fallback = makeInitialAvatar(label, bg);
-      imgEl.onerror = () => {
-        imgEl.onerror = null;
-        imgEl.src = fallback;
+    // Hikaye oynatıcı durumu
+    let storySession = {
+      active: false,
+      items: [],
+      index: 0,
+      duration: 6000,
+      elapsed: 0,
+      paused: false,
+      holding: false,
+      pointerDownX: 0,
+      pointerDownTime: 0,
+      rafId: null,
+      lastTick: 0
+    };
+
+    function createDefaultState() {
+      return {
+        currentUserId: null,
+        theme: 'dark',
+        users: {},
+        friendships: [],
+        friendRequests: [],
+        blockedUsers: {},
+        chatBackgrounds: {},
+        generalMessages: [],
+        privateMessages: {},
+        groups: {},
+        groupMessages: {},
+        groupInvites: [],
+        stories: []
       };
     }
 
-    const state = {
-      users: {},          // uid -> { id, name, email, handle, bio, passwordHash, avatar, updatedAt }
-      friends: {},        // uid -> [peerId, ...]
-      chats: {},          // pairKey -> { messages: [{ id, senderId, text, createdAt, replyTo, edited, reactions }] }
-      hiddenChats: {},    // uid -> [peerId, ...]
-      stories: [],        // [{ id, authorId, text, createdAt, seenBy }]
-      currentUserId: null,
-      activeChatId: null,
-      selectedAvatar: AVATARS[0],
-      theme: 'dark'
-    };
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          theme: parsed.theme === 'light' ? 'light' : 'dark',
+          users: parsed.users || {},
+          friendships: parsed.friendships || [],
+          friendRequests: parsed.friendRequests || [],
+          blockedUsers: parsed.blockedUsers || {},
+          chatBackgrounds: parsed.chatBackgrounds || {},
+          generalMessages: parsed.generalMessages || [],
+          privateMessages: parsed.privateMessages || {},
+          groups: parsed.groups || {},
+          groupMessages: parsed.groupMessages || {},
+          groupInvites: parsed.groupInvites || [],
+          stories: parsed.stories || []
+        };
+      } catch (err) {
+        console.error('State yüklenemedi:', err);
+        return createDefaultState();
+      }
+    }
 
-    let replyTargetId = null;
-    let editingMsgId = null;
-    let viewerQueue = [];
-    let viewerIdx = 0;
-    let storyTimer = null;
-    let storyRafId = null;
-    let storyStartTime = 0;
-    let storyDurationMs = 6000;
-    let storyRemainingMs = 6000;
-    let isStoryPaused = false;
-    let storyWasVideoPlaying = false;
-    let storyWasAudioPlaying = false;
-    let draftStoryMedia = null; // { type: 'image' | 'video', dataUrl: string, name: string }
-    let draftStoryAudio = null; // { dataUrl: string, name: string }
-    let draftProfileAvatar = null;
-    let draftChatMedia = null; // { type: 'image' | 'video' | 'audio', dataUrl: string, name: string }
-    let pendingDeleteMsgId = null;
-    let openActionMsgId = null;
-    let mediaRecorder = null;
-    let audioChunks = [];
-    const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        return true;
+      } catch (err) {
+        console.error('State kaydedilemedi:', err);
+        showToast('Depolama alanı dolu (büyük medya dosyası).');
+        return false;
+      }
+    }
+
+    function broadcast(payload) {
+      if (channel) {
+        try { channel.postMessage(payload); } catch (_) {}
+      }
+    }
+
+    if (channel) {
+      channel.onmessage = () => {
+        const prevUserId = state.currentUserId;
+        state = loadState();
+        if (prevUserId && state.users[prevUserId]) {
+          state.currentUserId = prevUserId;
+        }
+        if (state.currentUserId) renderAll();
+      };
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key !== STORAGE_KEY) return;
+      const prevUserId = state.currentUserId;
+      state = loadState();
+      if (prevUserId && state.users[prevUserId]) {
+        state.currentUserId = prevUserId;
+      }
+      if (state.currentUserId) renderAll();
+    });
 
     function showToast(msg) {
       const el = document.getElementById('toast');
@@ -443,7 +344,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
     function escapeHtml(str) {
@@ -451,1586 +352,1601 @@
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    function pairKey(a, b) {
-      return [a, b].sort().join('__');
+    function normalizeHandle(raw) {
+      const clean = String(raw || '').trim().toLowerCase().replace(/\s+/g, '');
+      if (!clean) return '';
+      return clean.startsWith('@') ? clean : '@' + clean;
     }
 
-    function formatTime(ts) {
-      try {
-        return new Date(ts || Date.now()).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-      } catch (_) {
-        return '';
-      }
-    }
-
-    function formatRel(ts) {
-      const diff = Math.max(0, Date.now() - (ts || Date.now()));
-      const min = Math.floor(diff / 60000);
-      if (min < 1) return 'az önce';
-      if (min < 60) return `${min} dk önce`;
-      const hr = Math.floor(min / 60);
-      if (hr < 24) return `${hr} sa önce`;
-      return `${Math.floor(hr / 24)} gün önce`;
-    }
-
-    function hashPassword(pwd) {
-      let h = 2166136261;
-      for (let i = 0; i < pwd.length; i += 1) {
-        h ^= pwd.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    function compressImageDataUrl(dataUrl, { maxSide = 960, quality = 0.78 } = {}) {
-      return new Promise((resolve) => {
-        if (!dataUrl || !dataUrl.startsWith('data:image/')) {
-          resolve(dataUrl);
-          return;
-        }
-        const img = new Image();
-        img.onload = () => {
-          let { width, height } = img;
-          if (width > maxSide || height > maxSide) {
-            if (width >= height) {
-              height = Math.round((height * maxSide) / width);
-              width = maxSide;
-            } else {
-              width = Math.round((width * maxSide) / height);
-              height = maxSide;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.max(1, width);
-          canvas.height = Math.max(1, height);
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            resolve(dataUrl);
-            return;
-          }
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          try {
-            const compressed = canvas.toDataURL('image/jpeg', quality);
-            resolve(compressed.length < dataUrl.length ? compressed : dataUrl);
-          } catch (_) {
-            resolve(dataUrl);
-          }
-        };
-        img.onerror = () => resolve(dataUrl);
-        img.src = dataUrl;
-      });
-    }
-
-    function writeStorageSafe(payload) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        return true;
-      } catch (_) {
-        // Kota dolduğunda eski medya verilerini temizleyip tekrar dene
-        const trimmedChats = {};
-        Object.entries(payload.chats || {}).forEach(([k, chat]) => {
-          trimmedChats[k] = {
-            messages: (chat.messages || []).slice(-40).map((m) =>
-              m.media?.type === 'video' ? { ...m, media: null, text: m.text || '🎬 Video (yerel kota aşıldı)' } : m
-            )
-          };
-        });
-        const trimmedStories = (payload.stories || []).slice(-12).map((s) =>
-          s.media?.type === 'video' ? { ...s, media: null, text: s.text || '🎬 Video' } : s
-        );
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify({
-            ...payload,
-            chats: trimmedChats,
-            stories: trimmedStories
-          }));
-          return true;
-        } catch (__) {
-          return false;
-        }
-      }
-    }
-
-    function saveState() {
-      return writeStorageSafe({
-        users: state.users,
-        friends: state.friends,
-        chats: state.chats,
-        hiddenChats: state.hiddenChats,
-        stories: state.stories,
-        currentUserId: state.currentUserId,
-        activeChatId: state.activeChatId,
-        selectedAvatar: state.selectedAvatar,
-        theme: state.theme
-      });
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (parsed.users) state.users = parsed.users;
-        if (parsed.friends && typeof parsed.friends === 'object') state.friends = parsed.friends;
-        if (parsed.chats) state.chats = parsed.chats;
-        if (parsed.hiddenChats && typeof parsed.hiddenChats === 'object') state.hiddenChats = parsed.hiddenChats;
-        if (Array.isArray(parsed.stories)) state.stories = parsed.stories;
-        if (parsed.currentUserId) state.currentUserId = parsed.currentUserId;
-        if (parsed.activeChatId) state.activeChatId = parsed.activeChatId;
-        if (parsed.selectedAvatar) state.selectedAvatar = parsed.selectedAvatar;
-        if (parsed.theme) state.theme = parsed.theme;
-      } catch (_) {}
-    }
-
-    function broadcast(payload) {
-      if (!channel) return;
-      try {
-        channel.postMessage(payload);
-      } catch (_) {}
+    function getUserAvatar(user) {
+      return (user && user.avatar) || DEFAULT_AVATAR;
     }
 
     function applyTheme() {
-      const root = document.documentElement;
-      if (state.theme === 'light') {
-        root.classList.remove('dark');
-      } else {
-        state.theme = 'dark';
-        root.classList.add('dark');
-      }
+      const isDark = state.theme !== 'light';
+      document.documentElement.classList.toggle('dark', isDark);
     }
 
     function toggleTheme() {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
       applyTheme();
       saveState();
     }
 
     function switchAuthTab(tab) {
-      const isRegister = tab === 'register';
+      const isLogin = tab === 'login';
       const tabLogin = document.getElementById('tabLogin');
       const tabRegister = document.getElementById('tabRegister');
       const loginForm = document.getElementById('loginForm');
       const registerForm = document.getElementById('registerForm');
+      const authError = document.getElementById('authError');
+      const regError = document.getElementById('regError');
 
       if (tabLogin) {
-        tabLogin.className = !isRegister
-          ? 'py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#111b21] shadow cursor-pointer relative z-10'
-          : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-pointer relative z-10';
+        tabLogin.className = isLogin
+          ? 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111b21] shadow'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-500';
       }
       if (tabRegister) {
-        tabRegister.className = isRegister
-          ? 'py-2 rounded-xl text-sm font-semibold bg-white dark:bg-[#111b21] shadow cursor-pointer relative z-10'
-          : 'py-2 rounded-xl text-sm font-semibold text-slate-500 dark:text-slate-400 cursor-pointer relative z-10';
+        tabRegister.className = !isLogin
+          ? 'py-2 rounded-xl text-xs font-bold bg-white dark:bg-[#111b21] shadow'
+          : 'py-2 rounded-xl text-xs font-bold text-slate-500';
       }
-      if (loginForm) {
-        loginForm.classList.toggle('hidden', isRegister);
-        loginForm.style.display = isRegister ? 'none' : '';
-      }
-      if (registerForm) {
-        registerForm.classList.toggle('hidden', !isRegister);
-        registerForm.style.display = isRegister ? '' : 'none';
-      }
-      document.getElementById('loginError')?.classList.add('hidden');
-      document.getElementById('registerError')?.classList.add('hidden');
-      if (isRegister) renderAvatarPicker();
-    }
-    window.switchAuthTab = switchAuthTab;
-
-    function selectAvatar(url) {
-      if (!url) return;
-      state.selectedAvatar = url;
-      renderAvatarPicker();
+      if (loginForm) loginForm.classList.toggle('hidden', !isLogin);
+      if (registerForm) registerForm.classList.toggle('hidden', isLogin);
+      if (authError) authError.textContent = '';
+      if (regError) regError.textContent = '';
+      if (!isLogin) clearRegisterAvatar();
     }
 
-    function renderAvatarPicker() {
-      const wrap = document.getElementById('avatarPicker');
-      if (!wrap) return;
-      const list = Array.from(new Set([...AVATARS, state.selectedAvatar].filter(Boolean)));
-      wrap.innerHTML = '';
-      list.forEach((url) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        const active = state.selectedAvatar === url;
-        btn.className = `w-10 h-10 rounded-full overflow-hidden ring-2 transition ${active ? 'ring-emerald-500 scale-105' : 'ring-transparent opacity-75 hover:opacity-100'}`;
-        const img = document.createElement('img');
-        img.src = url;
-        img.alt = 'Avatar';
-        img.className = 'w-full h-full object-cover';
-        btn.appendChild(img);
-        btn.addEventListener('click', () => selectAvatar(url));
-        wrap.appendChild(btn);
-      });
-    }
-
-    function normalizeHandle(raw) {
-      let handle = String(raw || '').trim().toLowerCase();
-      if (!handle) return '';
-      if (!handle.startsWith('@')) handle = `@${handle}`;
-      return handle.replace(/[^a-z0-9_@]/g, '');
-    }
-
-    function getMyFriendIds() {
-      if (!state.currentUserId) return [];
-      const explicit = Array.isArray(state.friends?.[state.currentUserId]) ? state.friends[state.currentUserId] : [];
-      const chatted = Object.keys(state.chats || {})
-        .filter((k) => k.includes(state.currentUserId))
-        .map((k) => k.split('__').find((id) => id && id !== state.currentUserId))
-        .filter(Boolean);
-      return Array.from(new Set([...explicit, ...chatted]));
-    }
-
-    function addFriendByHandle(ev) {
-      ev?.preventDefault();
-      if (!state.currentUserId) return;
-      const input = document.getElementById('friendHandleInput');
-      const handle = normalizeHandle(input?.value);
-      if (!handle || handle === '@') {
-        showToast('Lütfen bir kullanıcı adı girin.');
-        return;
-      }
-
-      const target = Object.values(state.users).find((u) => u.handle?.toLowerCase() === handle);
-      if (!target) {
-        showToast(`${handle} kullanıcı adına sahip biri bulunamadı.`);
-        return;
-      }
-      if (target.id === state.currentUserId) {
-        showToast('Kendinizi arkadaş olarak ekleyemezsiniz.');
-        return;
-      }
-
-      if (!Array.isArray(state.friends[state.currentUserId])) {
-        state.friends[state.currentUserId] = [];
-      }
-      if (!state.friends[state.currentUserId].includes(target.id)) {
-        state.friends[state.currentUserId].push(target.id);
-      }
-
-      if (Array.isArray(state.hiddenChats?.[state.currentUserId])) {
-        state.hiddenChats[state.currentUserId] = state.hiddenChats[state.currentUserId].filter((id) => id !== target.id);
-      }
-
-      saveState();
-      if (input) input.value = '';
-      renderChatList();
-      openChat(target.id);
-      showToast(`${target.name} (${target.handle}) arkadaş listenize eklendi.`);
-    }
-
-    function renderChatList() {
-      const wrap = document.getElementById('chatListView');
-      if (!wrap || !state.currentUserId) return;
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const hiddenForMe = Array.isArray(state.hiddenChats?.[state.currentUserId]) ? state.hiddenChats[state.currentUserId] : [];
-      renderHiddenChatsBar(hiddenForMe);
-      const friendIds = getMyFriendIds();
-      const peers = friendIds
-        .map((id) => state.users[id])
-        .filter((u) => {
-          if (!u || u.id === state.currentUserId) return false;
-          if (hiddenForMe.includes(u.id)) return false;
-          if (!q) return true;
-          return u.name?.toLowerCase().includes(q) || u.handle?.toLowerCase().includes(q);
-        });
-
-      if (!peers.length) {
-        wrap.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Henüz arkadaşınız yok. Yukarıdaki alana <span class="font-semibold">@kullanici</span> yazarak arkadaş ekleyebilirsiniz.</div>`;
-        return;
-      }
-      if (file.size > 3 * 1024 * 1024) {
-        showToast('Profil resmi en fazla 3 MB olabilir.');
-        return;
-      }
+    function handleRegisterAvatarSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        const rawUrl = String(reader.result || '');
-        const dataUrl = await compressImageDataUrl(rawUrl, { maxSide: 320, quality: 0.75 });
-        if (target === 'register') {
-          state.selectedAvatar = dataUrl;
-          renderAvatarPicker();
-          showToast('Profil resmi seçildi.');
-        } else if (target === 'profile') {
-          draftProfileAvatar = dataUrl;
-          document.getElementById('profAvatarPreview').src = dataUrl;
-        }
+      reader.onload = () => {
+        pendingRegisterAvatar = reader.result;
+        const preview = document.getElementById('regAvatarPreview');
+        const clearBtn = document.getElementById('regAvatarClear');
+        if (preview) preview.src = pendingRegisterAvatar;
+        if (clearBtn) clearBtn.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearRegisterAvatar() {
+      pendingRegisterAvatar = '';
+      const input = document.getElementById('regAvatarInput');
+      const preview = document.getElementById('regAvatarPreview');
+      const clearBtn = document.getElementById('regAvatarClear');
+      if (input) input.value = '';
+      if (preview) preview.src = DEFAULT_AVATAR;
+      if (clearBtn) clearBtn.classList.add('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const handle = normalizeHandle(document.getElementById('loginHandle').value);
+      const password = document.getElementById('loginPassword').value;
+      const errEl = document.getElementById('authError');
+
+      const user = Object.values(state.users).find((u) => u.handle === handle);
+      if (!user || user.password !== password) {
+        if (errEl) errEl.textContent = 'Kullanıcı adı veya şifre hatalı.';
+        return;
+      }
+      state.currentUserId = user.id;
+      saveState();
+      enterApp();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = (document.getElementById('regName').value || '').trim();
+      const handle = normalizeHandle(document.getElementById('regHandle').value);
+      const password = document.getElementById('regPassword').value;
+      const errEl = document.getElementById('regError');
+
+      if (!name || !handle || password.length < 4) {
+        if (errEl) errEl.textContent = 'Tüm alanları doldurun (şifre en az 4 karakter).';
+        return;
+      }
+      const exists = Object.values(state.users).some((u) => u.handle === handle);
+      if (exists) {
+        if (errEl) errEl.textContent = 'Bu kullanıcı adı zaten alınmış.';
+        return;
+      }
+
+      const id = 'u_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.users[id] = {
+        id,
+        name,
+        handle,
+        password,
+        avatar: pendingRegisterAvatar || ''
+      };
+      state.currentUserId = id;
+      if (!saveState()) return;
+      broadcast({ type: 'USER_REGISTERED' });
+      clearRegisterAvatar();
+      enterApp();
+      showToast('Hesabınız oluşturuldu.');
+    }
+
+    function enterApp() {
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      activeNav = 'general';
+      activeTarget = { type: 'general', id: 'general' };
+      renderEmojiPicker();
+      switchNav('general');
+      renderAll();
+    }
+
+    function logout() {
+      closeStoryViewer();
+      closeModal();
+      unlockedGroups = {};
+      state.currentUserId = null;
+      saveState();
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    function openProfileAvatarModal() {
+      const me = state.users[state.currentUserId];
+      if (!me) return;
+      openModal(`
+        <h3 class="text-base font-bold">Profil Fotoğrafı</h3>
+        <div class="flex items-center gap-3">
+          <img id="profileModalPreview" src="${getUserAvatar(me)}" class="w-16 h-16 rounded-full object-cover bg-slate-200" />
+          <label class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">
+            Fotoğraf Yükle
+            <input type="file" accept="image/*" onchange="handleProfileAvatarUpload(event)" class="hidden" />
+          </label>
+        </div>
+        <div class="flex justify-between pt-2">
+          <button type="button" onclick="resetProfileAvatar()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-semibold">Varsayılana Dön</button>
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">Kapat</button>
+        </div>
+      `);
+    }
+
+    function handleProfileAvatarUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const me = state.users[state.currentUserId];
+        if (!me) return;
+        me.avatar = reader.result;
+        if (!saveState()) return;
+        broadcast({ type: 'AVATAR_UPDATED' });
+        closeModal();
+        renderAll();
+        showToast('Profil fotoğrafı güncellendi.');
       };
       reader.readAsDataURL(file);
     }
 
     function resetProfileAvatar() {
-      draftProfileAvatar = AVATARS[0];
-      document.getElementById('profAvatarPreview').src = draftProfileAvatar;
-    }
-
-    document.getElementById('loginForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
-      const idVal = document.getElementById('loginIdentifier').value.trim().toLowerCase();
-      const pwd = document.getElementById('loginPassword').value;
-      const hash = hashPassword(pwd);
-
-      const found = Object.values(state.users).find((u) =>
-        (u.email?.toLowerCase() === idVal || u.handle?.toLowerCase() === idVal || u.handle?.toLowerCase() === `@${idVal}`)
-      );
-      if (!found || found.passwordHash !== hash) {
-        errEl.textContent = 'E-posta, kullanıcı adı veya şifre hatalı.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-      state.currentUserId = found.id;
-      saveState();
-      broadcast({ type: 'USER_UPSERT', user: found });
-      enterApp();
-    });
-
-    document.getElementById('registerForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('registerError');
-      errEl.classList.add('hidden');
-
-      const name = document.getElementById('regName').value.trim();
-      const email = document.getElementById('regEmail').value.trim().toLowerCase();
-      let handle = document.getElementById('regHandle').value.trim().toLowerCase();
-      const pwd = document.getElementById('regPassword').value;
-
-      if (!handle.startsWith('@')) handle = `@${handle}`;
-      handle = handle.replace(/[^a-z0-9_@]/g, '');
-
-      if (name.length < 2 || !email.includes('@') || handle.length < 2 || pwd.length < 6) {
-        errEl.textContent = 'Lütfen tüm alanları geçerli şekilde doldurun.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const exists = Object.values(state.users).some(
-        (u) => u.email?.toLowerCase() === email || u.handle?.toLowerCase() === handle
-      );
-      if (exists) {
-        errEl.textContent = 'Bu e-posta veya kullanıcı adı zaten kayıtlı.';
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const uid = `u_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
-      const avatarToUse = state.selectedAvatar || makeInitialAvatar(name, '#10b981');
-      const user = {
-        id: uid,
-        name,
-        email,
-        handle,
-        bio: 'Vadi kullanıcısı',
-        passwordHash: hashPassword(pwd),
-        avatar: avatarToUse,
-        updatedAt: Date.now()
-      };
-
-      state.users[uid] = user;
-      state.currentUserId = uid;
-
-      let saved = false;
-      try {
-        saved = saveState();
-      } catch (_) {
-        saved = false;
-      }
-      if (!saved) {
-        user.avatar = makeInitialAvatar(name, '#10b981');
-        state.selectedAvatar = user.avatar;
-        try {
-          saveState();
-        } catch (__) {}
-      }
-
-      broadcast({ type: 'USER_UPSERT', user });
-      showToast('Hesabınız oluşturuldu.');
-      enterApp();
-    });
-
-    function enterApp() {
-      document.getElementById('authScreen').classList.add('hidden');
-      document.getElementById('appShell').classList.remove('hidden');
-      broadcast({ type: 'STATE_REQUEST' });
-      refreshUI();
-      if (state.activeChatId && state.users[state.activeChatId]) {
-        openChat(state.activeChatId);
-      }
-    }
-
-    function refreshUI() {
       const me = state.users[state.currentUserId];
-      const avatarEl = document.getElementById('myAvatar');
-      const nameEl = document.getElementById('myName');
-      const statusEl = document.getElementById('connStatus');
-
-      if (me) {
-        const src = getUserAvatar(me);
-        if (avatarEl) {
-          attachAvatarFallback(avatarEl, me.name || me.handle || 'V', '#10b981');
-          avatarEl.src = src;
-        }
-        if (nameEl) nameEl.textContent = me.name || me.handle || 'Kullanıcı';
-        if (statusEl) statusEl.textContent = me.handle ? `${me.handle} · Çevrimiçi` : 'Çevrimiçi';
-      } else {
-        if (avatarEl) {
-          avatarEl.onerror = null;
-          avatarEl.src = makeInitialAvatar('V', '#10b981');
-        }
-        if (nameEl) nameEl.textContent = '';
-        if (statusEl) statusEl.textContent = 'Çevrimiçi';
-      }
-
-      renderChatList();
-      renderStoriesList();
-      if (state.activeChatId && state.users[state.activeChatId]) {
-        renderActiveChatHeader();
-        renderMessages();
-      }
-    }
-
-    function switchNav(tab) {
-      const isChats = tab === 'chats';
-      document.getElementById('chatListView').classList.toggle('hidden', !isChats);
-      document.getElementById('storiesListView').classList.toggle('hidden', isChats);
-      document.getElementById('navChats').className = isChats
-        ? 'py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-500'
-        : 'py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#202c33]';
-      document.getElementById('navStories').className = !isChats
-        ? 'py-2 rounded-xl text-xs font-semibold bg-emerald-500/15 text-emerald-500'
-        : 'py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-[#202c33]';
-    }
-
-    function renderChatList() {
-      const wrap = document.getElementById('chatListView');
-      if (!wrap || !state.currentUserId) return;
-      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-      const hiddenForMe = Array.isArray(state.hiddenChats?.[state.currentUserId]) ? state.hiddenChats[state.currentUserId] : [];
-      renderHiddenChatsBar(hiddenForMe);
-      const peers = Object.values(state.users).filter((u) => {
-        if (u.id === state.currentUserId) return false;
-        if (hiddenForMe.includes(u.id)) return false;
-        if (!q) return true;
-        return u.name?.toLowerCase().includes(q) || u.handle?.toLowerCase().includes(q);
-      });
-
-      if (!peers.length) {
-        wrap.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Başka kayıtlı kullanıcı bulunamadı. Yeni bir sekmede kayıt olabilirsiniz.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = peers.map((u) => {
-        const key = pairKey(state.currentUserId, u.id);
-        const msgs = (state.chats[key]?.messages || []).filter(
-          (m) => !(Array.isArray(m.deletedFor) && m.deletedFor.includes(state.currentUserId))
-        );
-        const last = msgs[msgs.length - 1];
-        const preview = last
-          ? (last.deletedForEveryone ? 'Bu mesaj silindi' : (last.text || (last.media?.type === 'audio' ? '🎙️ Ses kaydı' : last.media?.type === 'video' ? '🎬 Video' : '🖼️ Fotoğraf')))
-          : (u.handle || '');
-        const active = state.activeChatId === u.id;
-        return `
-          <div class="group flex items-center gap-1.5 p-1.5 rounded-2xl transition ${active ? 'bg-emerald-500/15' : 'hover:bg-slate-100 dark:hover:bg-[#202c33]/70'}">
-            <button type="button" onclick="openChat('${u.id}')" class="flex items-center gap-3 p-1 min-w-0 flex-1 text-left">
-              <img src="${getUserAvatar(u)}" onerror="this.onerror=null;this.src=makeInitialAvatar('${escapeHtml((u.name || 'V').charAt(0))}','#0ea5e9')" alt="" class="w-11 h-11 rounded-full object-cover shrink-0" />
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-sm font-semibold truncate">${escapeHtml(u.name)}</span>
-                  ${last ? `<span class="text-[10px] text-slate-400 shrink-0">${formatTime(last.createdAt)}</span>` : ''}
-                </div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(preview)}</div>
-              </div>
-            </button>
-            <button type="button" onclick="deleteChatPeer(event, '${u.id}')" title="Sohbeti Sil" class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 text-xs font-semibold shrink-0 opacity-85 group-hover:opacity-100 transition">Sil</button>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function deleteChatPeer(ev, peerId) {
-      ev?.stopPropagation();
-      if (!state.currentUserId || !peerId) return;
-      const peer = state.users[peerId];
-
-      if (!Array.isArray(state.hiddenChats[state.currentUserId])) {
-        state.hiddenChats[state.currentUserId] = [];
-      }
-      if (!state.hiddenChats[state.currentUserId].includes(peerId)) {
-        state.hiddenChats[state.currentUserId].push(peerId);
-      }
-
-      const key = pairKey(state.currentUserId, peerId);
-      if (state.chats[key]?.messages) {
-        state.chats[key].messages.forEach((m) => {
-          if (!Array.isArray(m.deletedFor)) m.deletedFor = [];
-          if (!m.deletedFor.includes(state.currentUserId)) {
-            m.deletedFor.push(state.currentUserId);
-          }
-        });
-      }
-
-      if (state.activeChatId === peerId) {
-        closeMobileChat();
-      }
-
+      if (!me) return;
+      me.avatar = '';
       saveState();
-      renderChatList();
-      showToast(`${peer?.name || 'Kullanıcı'} ile sohbet listeden silindi.`);
+      broadcast({ type: 'AVATAR_UPDATED' });
+      closeModal();
+      renderAll();
+      showToast('Varsayılan avatara dönüldü.');
     }
 
-    function renderHiddenChatsBar(hiddenIds) {
-      const bar = document.getElementById('hiddenChatsBar');
-      const drawer = document.getElementById('hiddenChatsDrawer');
-      const countEl = document.getElementById('hiddenChatsCount');
-      if (!bar || !drawer || !countEl) return;
-
-      const validUsers = (hiddenIds || []).map((id) => state.users[id]).filter(Boolean);
-      if (!validUsers.length) {
-        bar.classList.add('hidden');
-        drawer.classList.add('hidden');
-        drawer.innerHTML = '';
-        return;
-      }
-
-      bar.classList.remove('hidden');
-      countEl.textContent = `${validUsers.length} gizlenen sohbet`;
-      drawer.innerHTML = validUsers.map((u) => `
-        <div class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-white dark:bg-[#202c33]">
-          <div class="flex items-center gap-2 min-w-0">
-            <img src="${getUserAvatar(u)}" alt="" class="w-7 h-7 rounded-full object-cover shrink-0" />
-            <span class="text-xs font-semibold truncate">${escapeHtml(u.name)}</span>
-          </div>
-          <button type="button" onclick="restoreChatPeer('${u.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 text-[11px] font-semibold shrink-0">Ekle</button>
-        </div>
-      `).join('');
+    function renderEmojiPicker() {
+      const picker = document.getElementById('emojiPicker');
+      if (!picker) return;
+      picker.innerHTML = EMOJIS.map((em) => (
+        `<button type="button" onclick="insertEmoji('${em}')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-[#202c33] text-base">${em}</button>`
+      )).join('');
     }
-
-    function toggleHiddenChatsDrawer() {
-      document.getElementById('hiddenChatsDrawer')?.classList.toggle('hidden');
-    }
-
-    function restoreChatPeer(peerId) {
-      if (!state.currentUserId || !peerId) return;
-      if (Array.isArray(state.hiddenChats?.[state.currentUserId])) {
-        state.hiddenChats[state.currentUserId] = state.hiddenChats[state.currentUserId].filter((id) => id !== peerId);
-      }
-      saveState();
-      renderChatList();
-      openChat(peerId);
-      showToast('Kişi sohbet listesine geri eklendi.');
-    }
-
-    function closeMobileChat() {
-      state.activeChatId = null;
-      document.getElementById('activeChatView').classList.add('hidden');
-      document.getElementById('emptyChatState').classList.remove('hidden');
-      renderChatList();
-    }
-
-    function startReply(id) {
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const msg = state.chats[key]?.messages?.find((m) => m.id === id);
-      if (!msg) return;
-      editingMsgId = null;
-      replyTargetId = id;
-      document.getElementById('replyLabel').textContent = 'Yanıtlanıyor';
-      document.getElementById('replyPreview').textContent = msg.text || 'Medya';
-      document.getElementById('replyBar').classList.remove('hidden');
-      document.getElementById('messageInput').focus();
-    }
-
-    function openChat(peerId) {
-      state.activeChatId = peerId;
-      if (state.currentUserId && Array.isArray(state.hiddenChats?.[state.currentUserId])) {
-        state.hiddenChats[state.currentUserId] = state.hiddenChats[state.currentUserId].filter((id) => id !== peerId);
-      }
-      cancelReply();
-      markChatAsRead(peerId);
-      document.getElementById('emptyChatState').classList.add('hidden');
-      document.getElementById('activeChatView').classList.remove('hidden');
-      renderActiveChatHeader();
-      renderMessages();
-      renderChatList();
-    }
-
-    function markChatAsRead(peerId) {
-      if (!state.currentUserId || !peerId) return;
-      const key = pairKey(state.currentUserId, peerId);
-      const chat = state.chats[key];
-      if (!chat?.messages?.length) return;
-      let changed = false;
-      chat.messages.forEach((m) => {
-        if (m.senderId !== state.currentUserId && m.status !== 'read') {
-          m.status = 'read';
-          changed = true;
-        }
-      });
-      if (changed) {
-        saveState();
-        broadcast({ type: 'CHAT_READ', key, readerId: state.currentUserId });
-      }
-    }
-
-    function renderCheckIcon(status) {
-      if (status === 'read') {
-        return `<span title="Okundu" class="text-sky-400 font-bold tracking-tighter">✓✓</span>`;
-      }
-      if (status === 'delivered') {
-        return `<span title="İletildi" class="text-emerald-100/85 font-bold tracking-tighter">✓✓</span>`;
-      }
-      return `<span title="Gönderildi" class="text-emerald-100/75 font-bold">✓</span>`;
-    }
-
-    function renderActiveChatHeader() {
-      const peer = state.users[state.activeChatId];
-      if (!peer) return;
-      const peerImg = document.getElementById('peerAvatar');
-      attachAvatarFallback(peerImg, peer.name || peer.handle || 'V', '#0ea5e9');
-      peerImg.src = getUserAvatar(peer);
-      document.getElementById('peerName').textContent = peer.name;
-      document.getElementById('peerHandle').textContent = peer.handle || '';
-    }
-
-    function renderMessages() {
-      const wrap = document.getElementById('messagesContainer');
-      if (!state.activeChatId || !state.currentUserId) return;
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const rawMsgs = state.chats[key]?.messages || [];
-      const msgs = rawMsgs.filter((m) => !(Array.isArray(m.deletedFor) && m.deletedFor.includes(state.currentUserId)));
-
-      if (!msgs.length) {
-        wrap.innerHTML = `<div class="text-center text-xs text-slate-500 dark:text-slate-400 py-10">Bu sohvette henüz mesaj yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = msgs.map((m) => {
-        const mine = m.senderId === state.currentUserId;
-        const replied = m.replyTo ? rawMsgs.find((x) => x.id === m.replyTo) : null;
-        const rx = m.reactions ? Object.entries(m.reactions).filter(([, ids]) => ids.length > 0) : [];
-        const isMenuOpen = openActionMsgId === m.id;
-
-        if (m.deletedForEveryone) {
-          return `
-            <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-              <div class="px-3.5 py-2 rounded-2xl italic text-xs text-slate-400 bg-white/70 dark:bg-[#202c33]/70 border border-slate-200/60 dark:border-slate-700/60">
-                Bu mesaj silindi
-              </div>
-            </div>
-          `;
-        }
-
-        let mediaHtml = '';
-        if (m.media?.type === 'image' && m.media.dataUrl) {
-          mediaHtml = `<img src="${m.media.dataUrl}" alt="" class="max-h-64 w-full rounded-xl object-cover mb-1.5" />`;
-        } else if (m.media?.type === 'video' && m.media.dataUrl) {
-          mediaHtml = `<video src="${m.media.dataUrl}" controls playsinline class="max-h-64 w-full rounded-xl bg-black mb-1.5"></video>`;
-        } else if (m.media?.type === 'audio' && m.media.dataUrl) {
-          mediaHtml = `<audio src="${m.media.dataUrl}" controls class="w-56 max-w-full mb-1.5"></audio>`;
-        }
-
-        return `
-          <div class="group flex ${mine ? 'justify-end' : 'justify-start'}">
-            <div onclick="toggleActionMenu(event, '${m.id}')" class="relative max-w-[82%] sm:max-w-[65%] px-3.5 py-2 rounded-2xl shadow cursor-pointer ${mine ? 'bg-emerald-600 text-white rounded-br-sm' : 'bg-white dark:bg-[#202c33] rounded-bl-sm'}">
-              <div onclick="event.stopPropagation()" class="${isMenuOpen ? 'flex' : 'hidden group-hover:flex focus-within:flex'} items-center gap-1.5 absolute -top-9 pt-2 ${mine ? 'right-0' : 'left-0'} z-20">
-                <div class="flex items-center gap-1.5 bg-white dark:bg-[#111b21] text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 rounded-full px-2.5 py-0.5 shadow-lg whitespace-nowrap">
-                  ${QUICK_EMOJIS.map((e) => `<button type="button" onclick="toggleReaction('${m.id}','${e}')" class="text-xs hover:scale-125 transition">${e}</button>`).join('')}
-                  <button type="button" onclick="startReply('${m.id}')" class="text-[11px] font-semibold text-emerald-500 ml-1">Yanıtla</button>
-                  ${mine ? `<button type="button" onclick="startEdit('${m.id}')" class="text-[11px] font-semibold text-amber-500">Düzenle</button>` : ''}
-                  <button type="button" onclick="openDeleteMsgModal('${m.id}', ${mine})" class="text-[11px] font-semibold text-rose-500">Sil</button>
-                </div>
-              </div>
-
-              ${replied ? `<div class="text-[11px] px-2.5 py-1 mb-1.5 rounded-lg bg-black/15 border-l-2 border-emerald-300 truncate">${escapeHtml(replied.text || 'Medya')}</div>` : ''}
-              ${mediaHtml}
-              ${m.text ? `<div class="text-sm whitespace-pre-wrap break-words">${escapeHtml(m.text)}</div>` : ''}
-              <div class="flex items-center justify-end gap-1 mt-1 text-[10px] ${mine ? 'text-emerald-100' : 'text-slate-400'}">
-                ${m.edited ? '<span>düzenlendi</span>' : ''}
-                <span>${formatTime(m.createdAt)}</span>
-                ${mine ? renderCheckIcon(m.status || 'sent') : ''}
-              </div>
-
-              ${rx.length ? `<div class="flex flex-wrap gap-1 mt-1">${rx.map(([emo, ids]) => `<span class="px-1.5 py-0.5 rounded-full text-[11px] bg-black/15">${emo} ${ids.length}</span>`).join('')}</div>` : ''}
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      wrap.scrollTop = wrap.scrollHeight;
-    }
-
-    function toggleActionMenu(ev, msgId) {
-      ev.stopPropagation();
-      openActionMsgId = openActionMsgId === msgId ? null : msgId;
-      renderMessages();
-    }
-
-    document.addEventListener('click', () => {
-      if (openActionMsgId !== null) {
-        openActionMsgId = null;
-        renderMessages();
-      }
-    });
 
     function toggleEmojiPicker() {
-      document.getElementById('emojiPicker').classList.toggle('hidden');
+      document.getElementById('emojiPicker')?.classList.toggle('hidden');
     }
 
-    function insertEmoji(emo) {
-      const input = document.getElementById('messageInput');
-      input.value += emo;
-      input.focus();
+    // Arkadaşlık & Engelleme
+    function getBlockedIds(userId) {
+      return Array.isArray(state.blockedUsers?.[userId]) ? state.blockedUsers[userId] : [];
     }
 
-    function clearDraftMedia() {
-      draftChatMedia = null;
-      const input = document.getElementById('chatMediaInput');
-      if (input) input.value = '';
-      document.getElementById('draftMediaBar').classList.add('hidden');
-      document.getElementById('draftImgPreview').classList.add('hidden');
-      document.getElementById('draftVideoPreview').classList.add('hidden');
-      document.getElementById('draftAudioBadge').classList.add('hidden');
-      document.getElementById('draftMediaName').textContent = '';
+    function isBlocked(viewerId, otherId) {
+      if (!viewerId || !otherId) return false;
+      return getBlockedIds(viewerId).includes(otherId) || getBlockedIds(otherId).includes(viewerId);
     }
 
-    function handleChatMediaChange(ev) {
-      const file = ev.target?.files?.[0];
+    function blockUser(targetId) {
+      const me = state.currentUserId;
+      if (!me || !targetId || me === targetId) return;
+      state.blockedUsers[me] = state.blockedUsers[me] || [];
+      if (!state.blockedUsers[me].includes(targetId)) {
+        state.blockedUsers[me].push(targetId);
+      }
+      if (activeTarget.type === 'user' && activeTarget.id === targetId) {
+        activeTarget = { type: 'general', id: 'general' };
+        activeNav = 'general';
+      }
+      saveState();
+      broadcast({ type: 'USER_BLOCKED' });
+      renderAll();
+      showToast('Kullanıcı engellendi.');
+    }
+
+    function unblockUser(targetId) {
+      const me = state.currentUserId;
+      if (!me || !state.blockedUsers?.[me]) return;
+      state.blockedUsers[me] = state.blockedUsers[me].filter((id) => id !== targetId);
+      saveState();
+      broadcast({ type: 'USER_UNBLOCKED' });
+      renderAll();
+      showToast('Engel kaldırıldı.');
+    }
+
+    function getMyFriendIds() {
+      const me = state.currentUserId;
+      const set = new Set();
+      (state.friendships || []).forEach(([a, b]) => {
+        if (a === me && !isBlocked(me, b)) set.add(b);
+        if (b === me && !isBlocked(me, a)) set.add(a);
+      });
+      return Array.from(set);
+    }
+
+    function areFriends(a, b) {
+      return (state.friendships || []).some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+    }
+
+    function hasPendingRequest(from, to) {
+      return (state.friendRequests || []).some((r) => r.from === from && r.to === to && r.status === 'pending');
+    }
+
+    function sendFriendRequest(targetId) {
+      const me = state.currentUserId;
+      if (!me || me === targetId || isBlocked(me, targetId) || areFriends(me, targetId)) return;
+      if (hasPendingRequest(me, targetId)) return;
+      state.friendRequests.push({
+        id: 'fr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        from: me,
+        to: targetId,
+        status: 'pending'
+      });
+      saveState();
+      broadcast({ type: 'FRIEND_REQ' });
+      renderAll();
+      showToast('Arkadaşlık isteği gönderildi.');
+    }
+
+    function cancelFriendRequest(targetId) {
+      const me = state.currentUserId;
+      state.friendRequests = state.friendRequests.filter(
+        (r) => !(r.from === me && r.to === targetId && r.status === 'pending')
+      );
+      saveState();
+      broadcast({ type: 'FRIEND_REQ_CANCEL' });
+      renderAll();
+      showToast('İstek iptal edildi.');
+    }
+
+    function acceptFriendRequest(reqId) {
+      const req = state.friendRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      req.status = 'accepted';
+      if (!areFriends(req.from, req.to)) {
+        state.friendships.push([req.from, req.to]);
+      }
+      saveState();
+      broadcast({ type: 'FRIEND_ACCEPT' });
+      renderAll();
+      showToast('Arkadaşlık kabul edildi.');
+    }
+
+    function rejectFriendRequest(reqId) {
+      const req = state.friendRequests.find((r) => r.id === reqId);
+      if (!req) return;
+      req.status = 'rejected';
+      saveState();
+      broadcast({ type: 'FRIEND_REJECT' });
+      renderAll();
+      showToast('İstek reddedildi.');
+    }
+
+    function submitAddFriendByHandle(e) {
+      e.preventDefault();
+      const input = document.getElementById('addFriendHandleInput');
+      const handle = normalizeHandle(input.value);
+      if (!handle) return showToast('Geçerli bir kullanıcı adı girin.');
+      const target = Object.values(state.users).find((u) => u.handle === handle);
+      if (!target) return showToast('Kullanıcı bulunamadı.');
+      if (target.id === state.currentUserId) return showToast('Kendinizi ekleyemezsiniz.');
+      sendFriendRequest(target.id);
+      input.value = '';
+    }
+
+    function openRemoveFriendModal(friendId) {
+      const u = state.users[friendId];
+      if (!u) return;
+      openModal(`
+        <h3 class="text-base font-bold">Arkadaşı Sil</h3>
+        <p class="text-xs text-slate-500"><b>${escapeHtml(u.name)}</b> (${escapeHtml(u.handle)}) arkadaş listenizden çıkarılsın mı?</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">Vazgeç</button>
+          <button type="button" onclick="confirmRemoveFriend('${friendId}')" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Sil</button>
+        </div>
+      `);
+    }
+
+    function confirmRemoveFriend(friendId) {
+      const me = state.currentUserId;
+      state.friendships = state.friendships.filter(
+        (f) => !((f[0] === me && f[1] === friendId) || (f[0] === friendId && f[1] === me))
+      );
+      if (activeTarget.type === 'user' && activeTarget.id === friendId) {
+        activeTarget = { type: 'general', id: 'general' };
+        activeNav = 'general';
+      }
+      saveState();
+      broadcast({ type: 'FRIEND_REMOVED' });
+      closeModal();
+      renderAll();
+      showToast('Arkadaş silindi.');
+    }
+
+    // Kişiye Özel Arka Plan
+    function getPrivateChatKey(a, b) {
+      return [a, b].sort().join('__');
+    }
+
+    function openChatBgModal(friendId) {
+      const key = getPrivateChatKey(state.currentUserId, friendId);
+      const current = state.chatBackgrounds?.[key] || '';
+      openModal(`
+        <h3 class="text-base font-bold">Sohbet Arka Planı</h3>
+        <div class="grid grid-cols-2 gap-2">
+          ${BG_PRESETS.map((p) => `
+            <button type="button" onclick="setChatBackground('${friendId}', '${encodeURIComponent(p.css)}')" class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-left" style="background:${p.css || '#efeae2'}">${p.name}</button>
+          `).join('')}
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">Cihazdan Fotoğraf Seç</label>
+          <input type="file" accept="image/*" onchange="handleChatBgFile(event, '${friendId}')" class="text-xs" />
+        </div>
+        ${current ? `<button type="button" onclick="setChatBackground('${friendId}', '')" class="w-full py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold">Sıfırla</button>` : ''}
+        <div class="flex justify-end">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">Kapat</button>
+        </div>
+      `);
+    }
+
+    function setChatBackground(friendId, encodedCss) {
+      const key = getPrivateChatKey(state.currentUserId, friendId);
+      state.chatBackgrounds = state.chatBackgrounds || {};
+      const val = decodeURIComponent(encodedCss || '');
+      if (val) state.chatBackgrounds[key] = val;
+      else delete state.chatBackgrounds[key];
+      saveState();
+      applyChatBackground();
+      closeModal();
+      showToast('Arka plan güncellendi.');
+    }
+
+    function handleChatBgFile(e, friendId) {
+      const file = e.target.files?.[0];
       if (!file) return;
-      const isImage = file.type.startsWith('image/');
-      const isVideo = file.type.startsWith('video/');
-      if (!isImage && !isVideo) {
-        showToast('Sadece fotoğraf veya video seçebilirsiniz.');
-        clearDraftMedia();
-        return;
-      }
-      const maxBytes = isVideo ? 16 * 1024 * 1024 : 5 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        showToast(isVideo ? 'Video en fazla 16 MB olabilir.' : 'Fotoğraf en fazla 5 MB olabilir.');
-        clearDraftMedia();
-        return;
-      }
       const reader = new FileReader();
-      reader.onload = async () => {
-        const rawUrl = String(reader.result || '');
-        const finalUrl = isImage ? await compressImageDataUrl(rawUrl, { maxSide: 1280, quality: 0.8 }) : rawUrl;
-        draftChatMedia = { type: isImage ? 'image' : 'video', dataUrl: finalUrl, name: file.name };
-        document.getElementById('draftMediaBar').classList.remove('hidden');
-        document.getElementById('draftMediaName').textContent = file.name;
-        const img = document.getElementById('draftImgPreview');
-        const vid = document.getElementById('draftVideoPreview');
-        img.classList.toggle('hidden', !isImage);
-        vid.classList.toggle('hidden', !isVideo);
-        if (isImage) img.src = draftChatMedia.dataUrl;
-        if (isVideo) vid.src = draftChatMedia.dataUrl;
+      reader.onload = () => {
+        const key = getPrivateChatKey(state.currentUserId, friendId);
+        state.chatBackgrounds = state.chatBackgrounds || {};
+        state.chatBackgrounds[key] = `url("${reader.result}") center/cover no-repeat`;
+        saveState();
+        applyChatBackground();
+        closeModal();
+        showToast('Fotoğraf arka plan yapıldı.');
       };
       reader.readAsDataURL(file);
     }
 
-    async function toggleVoiceRecording() {
-      const btn = document.getElementById('recordBtn');
-      if (mediaRecorder && mediaRecorder.state === 'recording') {
-        mediaRecorder.stop();
-        btn.classList.remove('bg-rose-500', 'text-white', 'animate-pulse');
-        return;
-      }
-      if (!navigator.mediaDevices?.getUserMedia) {
-        showToast('Tarayıcınız ses kaydını desteklemiyor.');
-        return;
-      }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data.size > 0) audioChunks.push(e.data);
-        };
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach((t) => t.stop());
-          const blob = new Blob(audioChunks, { type: 'audio/webm' });
-          const reader = new FileReader();
-          reader.onload = () => {
-            draftChatMedia = { type: 'audio', dataUrl: String(reader.result || ''), name: 'Ses kaydı' };
-            document.getElementById('draftMediaBar').classList.remove('hidden');
-            document.getElementById('draftAudioBadge').classList.remove('hidden');
-            document.getElementById('draftMediaName').textContent = 'Ses kaydı hazır';
-          };
-          reader.readAsDataURL(blob);
-        };
-        mediaRecorder.start();
-        btn.classList.add('bg-rose-500', 'text-white', 'animate-pulse');
-        showToast('Ses kaydediliyor... Bitirmek için tekrar basın.');
-      } catch (_) {
-        showToast('Mikrofon izni verilmedi.');
-      }
-    }
-
-    document.getElementById('messageForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!state.activeChatId || !state.currentUserId) return;
-      const input = document.getElementById('messageInput');
-      const text = input.value.trim();
-      if (!text && !draftChatMedia) return;
-
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      if (!state.chats[key]) state.chats[key] = { messages: [] };
-
-      if (editingMsgId) {
-        const target = state.chats[key].messages.find((m) => m.id === editingMsgId && m.senderId === state.currentUserId);
-        if (target) {
-          target.text = text;
-          target.edited = true;
-        }
+    function applyChatBackground() {
+      const el = document.getElementById('messagesList');
+      if (activeTarget.type === 'user') {
+        const key = getPrivateChatKey(state.currentUserId, activeTarget.id);
+        const bg = state.chatBackgrounds?.[key];
+        el.style.background = bg || '';
       } else {
-        const msg = {
-          id: `m_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-          senderId: state.currentUserId,
-          text,
-          media: draftChatMedia ? { type: draftChatMedia.type, dataUrl: draftChatMedia.dataUrl } : null,
-          createdAt: Date.now(),
-          replyTo: replyTargetId || null,
-          edited: false,
-          status: 'sent',
-          deletedFor: [],
-          deletedForEveryone: false,
-          reactions: {}
-        };
-        state.chats[key].messages.push(msg);
-
-        setTimeout(() => {
-          const m = state.chats[key]?.messages?.find((x) => x.id === msg.id);
-          if (m && m.status === 'sent') {
-            m.status = 'delivered';
-            saveState();
-            broadcast({ type: 'CHAT_SYNC', key, chat: state.chats[key] });
-            renderMessages();
-          }
-        }, 350);
+        el.style.background = '';
       }
-
-      input.value = '';
-      document.getElementById('emojiPicker').classList.add('hidden');
-      clearDraftMedia();
-      cancelReply();
-      if (!saveState()) {
-        showToast('Depolama alanı doldu; eski medya temizlenemedi.');
-      }
-      broadcast({ type: 'CHAT_SYNC', key, chat: state.chats[key] });
-      renderMessages();
-      renderChatList();
-    });
-    function openDeleteMsgModal(id, isMine) {
-      pendingDeleteMsgId = id;
-      openActionMsgId = null;
-      const modal = document.getElementById('deleteMsgModal');
-      const everyoneBtn = document.getElementById('deleteForEveryoneBtn');
-      everyoneBtn.classList.toggle('hidden', !isMine);
-
-      document.getElementById('deleteForMeBtn').onclick = () => deleteMsgForMe(id);
-      everyoneBtn.onclick = () => deleteMsgForEveryone(id);
-      modal.classList.remove('hidden');
     }
 
-    function closeDeleteMsgModal() {
-      pendingDeleteMsgId = null;
-      document.getElementById('deleteMsgModal').classList.add('hidden');
+    // Gruplar
+    function openCreateGroupModal() {
+      const me = state.currentUserId;
+      const candidates = Object.values(state.users || {}).filter((u) => u && u.id !== me && !isBlocked(me, u.id));
+      openModal(`
+        <h3 class="text-base font-bold">Yeni Grup Oluştur</h3>
+        <form onsubmit="createGroup(event)" class="space-y-3">
+          <input id="newGroupName" type="text" required placeholder="Grup adı" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2 text-sm" />
+          <input id="newGroupPass" type="password" placeholder="Grup şifresi (isteğe bağlı - boş bırakılabilir)" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2 text-sm" />
+          <div class="max-h-36 overflow-y-auto space-y-1">
+            ${candidates.map((u) => {
+              const friendTag = areFriends(me, u.id) ? '<span class="text-[10px] text-emerald-600 font-semibold">Arkadaş</span>' : '';
+              return `<label class="flex items-center justify-between gap-2 text-xs p-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33]"><span class="flex items-center gap-2"><input type="checkbox" value="${u.id}" class="grp-member-cb" /> ${escapeHtml(u.name)} (${escapeHtml(u.handle)})</span>${friendTag}</label>`;
+            }).join('') || '<div class="text-xs text-slate-500">Grubu oluşturduktan sonra da kullanıcı davet edebilirsiniz.</div>'}
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">İptal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Oluştur</button>
+          </div>
+        </form>
+      `);
     }
 
-    function deleteMsgForMe(id) {
-      if (!state.activeChatId || !state.currentUserId) return;
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const msg = state.chats[key]?.messages?.find((m) => m.id === id);
-      if (!msg) return;
-      if (!Array.isArray(msg.deletedFor)) msg.deletedFor = [];
-      if (!msg.deletedFor.includes(state.currentUserId)) msg.deletedFor.push(state.currentUserId);
-      if (editingMsgId === id || replyTargetId === id) cancelReply();
+    function createGroup(e) {
+      e.preventDefault();
+      const me = state.currentUserId;
+      const name = document.getElementById('newGroupName').value.trim();
+      const password = (document.getElementById('newGroupPass').value || '').trim();
+      const selected = Array.from(document.querySelectorAll('.grp-member-cb:checked')).map((cb) => cb.value);
+
+      const id = 'g_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      state.groups[id] = {
+        id,
+        name,
+        password,
+        creatorId: me,
+        members: [me]
+      };
+      state.groupMessages[id] = [];
+      inviteUsersToGroup(id, selected, false);
+
+      unlockedGroups[id] = true;
       saveState();
-      closeDeleteMsgModal();
-      renderMessages();
-      renderChatList();
-      showToast('Mesaj benden silindi.');
+      broadcast({ type: 'GROUP_CREATED' });
+      closeModal();
+      activeNav = 'groups';
+      activeTarget = { type: 'group', id };
+      renderAll();
+      showToast(password ? 'Şifreli grup oluşturuldu.' : 'Şifresiz grup oluşturuldu.');
+      openInviteToGroupModal(id);
     }
 
-    function deleteMsgForEveryone(id) {
-      if (!state.activeChatId || !state.currentUserId) return;
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const msg = state.chats[key]?.messages?.find((m) => m.id === id && m.senderId === state.currentUserId);
-      if (!msg) return;
-      msg.deletedForEveryone = true;
-      msg.text = '';
-      msg.media = null;
-      if (editingMsgId === id || replyTargetId === id) cancelReply();
-      saveState();
-      broadcast({ type: 'CHAT_SYNC', key, chat: state.chats[key] });
-      closeDeleteMsgModal();
-      renderMessages();
-      renderChatList();
-      showToast('Mesaj herkesten silindi.');
-    }
-
-    function startEdit(id) {
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const msg = state.chats[key]?.messages?.find((m) => m.id === id && m.senderId === state.currentUserId);
-      if (!msg) return;
-      replyTargetId = null;
-      editingMsgId = id;
-      document.getElementById('replyLabel').textContent = 'Mesaj Düzenleniyor';
-      document.getElementById('replyPreview').textContent = msg.text;
-      document.getElementById('replyBar').classList.remove('hidden');
-      const input = document.getElementById('messageInput');
-      input.value = msg.text;
-      input.focus();
-    }
-
-    function cancelReply() {
-      replyTargetId = null;
-      editingMsgId = null;
-      document.getElementById('replyBar').classList.add('hidden');
-    }
-
-    function toggleReaction(id, emoji) {
-      const key = pairKey(state.currentUserId, state.activeChatId);
-      const msg = state.chats[key]?.messages?.find((m) => m.id === id);
-      if (!msg) return;
-      if (!msg.reactions) msg.reactions = {};
-      const list = msg.reactions[emoji] || [];
-      const idx = list.indexOf(state.currentUserId);
-      if (idx >= 0) list.splice(idx, 1);
-      else list.push(state.currentUserId);
-      msg.reactions[emoji] = list;
-      saveState();
-      broadcast({ type: 'CHAT_SYNC', key, chat: state.chats[key] });
-      renderMessages();
-    }
-
-    // --- Hikayeler ---
-    function clearStoryMedia() {
-      draftStoryMedia = null;
-      const input = document.getElementById('storyMediaInput');
-      if (input) input.value = '';
-      const wrap = document.getElementById('storyMediaPreviewWrap');
-      const img = document.getElementById('storyPreviewImg');
-      const vid = document.getElementById('storyPreviewVideo');
-      if (vid) {
-        vid.pause();
-        vid.removeAttribute('src');
-        vid.classList.add('hidden');
+    function inviteUsersToGroup(groupId, userIds, notify = true) {
+      const me = state.currentUserId;
+      const g = state.groups?.[groupId];
+      if (!g || !me) return;
+      let added = 0;
+      (userIds || []).forEach((uid) => {
+        if (!uid || uid === me || g.members.includes(uid) || isBlocked(me, uid)) return;
+        const alreadyPending = (state.groupInvites || []).some(
+          (inv) => inv.groupId === groupId && inv.to === uid && inv.status === 'pending'
+        );
+        if (alreadyPending) return;
+        state.groupInvites.push({
+          id: 'gi_' + Date.now() + '_' + uid + '_' + Math.random().toString(36).slice(2, 5),
+          groupId,
+          from: me,
+          to: uid,
+          status: 'pending'
+        });
+        added++;
+      });
+      if (added > 0) {
+        saveState();
+        broadcast({ type: 'GROUP_INVITE' });
+        if (notify) showToast(`${added} kişiye grup daveti gönderildi.`);
+      } else if (notify) {
+        showToast('Yeni davet gönderilecek kullanıcı seçilmedi.');
       }
-      if (img) {
-        img.removeAttribute('src');
-        img.classList.add('hidden');
-      }
-      if (wrap) wrap.classList.add('hidden');
     }
 
-    function clearStoryAudio() {
-      draftStoryAudio = null;
-      const input = document.getElementById('storyAudioInput');
-      if (input) input.value = '';
-      const wrap = document.getElementById('storyAudioPreviewWrap');
-      const audio = document.getElementById('storyPreviewAudio');
-      const nameEl = document.getElementById('storyAudioName');
-      const labelEl = document.getElementById('storyAudioLabel');
-      if (audio) {
-        audio.pause();
-        audio.removeAttribute('src');
-      }
-      if (nameEl) nameEl.textContent = '';
-      if (labelEl) labelEl.textContent = 'MP3, WAV, M4A, OGG';
-      if (wrap) wrap.classList.add('hidden');
+    function openInviteToGroupModal(groupId) {
+      const g = state.groups?.[groupId];
+      const me = state.currentUserId;
+      if (!g || !me) return;
+      const candidates = Object.values(state.users || {}).filter(
+        (u) => u && u.id !== me && !g.members.includes(u.id) && !isBlocked(me, u.id)
+      );
+      openModal(`
+        <h3 class="text-base font-bold">${escapeHtml(g.name)} - Kullanıcı Davet Et</h3>
+        <form onsubmit="submitInviteToGroup(event, '${groupId}')" class="space-y-3">
+          <div class="max-h-48 overflow-y-auto space-y-1">
+            ${candidates.length ? candidates.map((u) => {
+              const uid = u.id;
+              const pending = (state.groupInvites || []).some(
+                (inv) => inv.groupId === groupId && inv.to === uid && inv.status === 'pending'
+              );
+              const friendTag = areFriends(me, uid) ? '<span class="text-[10px] text-emerald-600 font-semibold">Arkadaş</span>' : '';
+              return `
+                <label class="flex items-center justify-between gap-2 text-xs p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33]">
+                  <span class="flex items-center gap-2">
+                    <input type="checkbox" value="${uid}" class="grp-invite-cb" ${pending ? 'disabled' : ''} />
+                    <img src="${getUserAvatar(u)}" class="w-6 h-6 rounded-full object-cover" />
+                    ${escapeHtml(u.name)} (${escapeHtml(u.handle)})
+                  </span>
+                  <span class="flex items-center gap-1.5">
+                    ${friendTag}
+                    ${pending ? '<span class="text-[10px] text-amber-500 font-semibold">Davetli</span>' : ''}
+                  </span>
+                </label>
+              `;
+            }).join('') : '<div class="text-xs text-slate-500 p-2 rounded-xl bg-slate-50 dark:bg-[#202c33]">Listeden seçilecek kullanıcılar burada görünür. Yeni kişiler kayıt olduğunda buradan davet edebilirsiniz.</div>'}
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">Kapat</button>
+            ${candidates.length ? '<button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Davet Gönder</button>' : ''}
+          </div>
+        </form>
+      `);
     }
-
-    function handleStoryAudioChange(ev) {
-      const file = ev.target?.files?.[0];
-      if (!file) return;
-      if (!file.type.startsWith('audio/')) {
-        showToast('Lütfen bir ses veya müzik dosyası seçin.');
-        clearStoryAudio();
+    function joinGroupDirect(groupId) {
+      const g = state.groups?.[groupId];
+      const me = state.currentUserId;
+      if (!g || !me) return;
+      if (isBlocked(me, g.creatorId)) {
+        return showToast('Bu grubun kurucusuyla aranızda engel bulunuyor.');
+      }
+      const groupPass = String(g.password || '').trim();
+      if (groupPass) {
+        unlockedGroups[groupId] = false;
+        openGroupChat(groupId);
         return;
       }
-      const maxBytes = 8 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        showToast('Ses/müzik dosyası en fazla 8 MB olabilir.');
-        clearStoryAudio();
+      if (!g.members.includes(me)) {
+        g.members.push(me);
+      }
+      (state.groupInvites || []).forEach((inv) => {
+        if (inv.groupId === groupId && inv.to === me && inv.status === 'pending') {
+          inv.status = 'accepted';
+        }
+      });
+      saveState();
+      broadcast({ type: 'GROUP_JOIN' });
+      unlockedGroups[groupId] = true;
+      activeTarget = { type: 'group', id: groupId };
+      renderAll();
+      showToast('Gruba katıldınız.');
+    }
+
+    function openGroupChat(groupId) {
+      const g = state.groups[groupId];
+      if (!g) return;
+      const groupPass = String(g.password || '').trim();
+      if (!groupPass || unlockedGroups[groupId] === true) {
+        unlockedGroups[groupId] = true;
+        activeTarget = { type: 'group', id: groupId };
+        renderAll();
+        return;
+      }
+      openModal(`
+        <h3 class="text-base font-bold">${escapeHtml(g.name)} - Şifre</h3>
+        <form onsubmit="unlockGroup(event, '${groupId}')" class="space-y-3">
+          <input id="groupUnlockPass" type="password" required placeholder="Grup şifresini girin" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2 text-sm" />
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">İptal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Aç</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function unlockGroup(e, groupId) {
+      e.preventDefault();
+      const g = state.groups[groupId];
+      const me = state.currentUserId;
+      const pass = (document.getElementById('groupUnlockPass').value || '').trim();
+      const groupPass = String(g?.password || '').trim();
+      if (!g || groupPass !== pass) return showToast('Şifre hatalı.');
+      if (me && !g.members.includes(me)) {
+        g.members.push(me);
+      }
+      (state.groupInvites || []).forEach((inv) => {
+        if (inv.groupId === groupId && inv.to === me && inv.status === 'pending') {
+          inv.status = 'accepted';
+        }
+      });
+      unlockedGroups[groupId] = true;
+      saveState();
+      broadcast({ type: 'GROUP_JOIN' });
+      closeModal();
+      activeTarget = { type: 'group', id: groupId };
+      renderAll();
+      showToast('Gruba katıldınız.');
+    }
+
+    function openGroupManageModal(groupId) {
+      const g = state.groups[groupId];
+      if (!g) return;
+      const me = state.currentUserId;
+      const isOwner = g.creatorId === me;
+
+      openModal(`
+        <h3 class="text-base font-bold">${escapeHtml(g.name)} - Yönetim</h3>
+        <div class="flex justify-between items-center">
+          <span class="text-xs text-slate-500">Üye davet bağlantısı / listesi</span>
+          <button type="button" onclick="openInviteToGroupModal('${groupId}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">+ Davet Et</button>
+        </div>
+        ${isOwner ? `
+          <form onsubmit="changeGroupPassword(event, '${groupId}')" class="flex gap-2">
+            <input id="newGrpPassInput" type="password" placeholder="Yeni şifre (boş = şifresiz)" value="${escapeHtml(g.password || '')}" class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3 py-2 text-xs" />
+            <button type="submit" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Kaydet</button>
+          </form>
+        ` : ''}
+        <div class="space-y-1.5 max-h-48 overflow-y-auto">
+          ${g.members.map((uid) => {
+            const u = state.users[uid];
+            if (!u) return '';
+            const badge = uid === g.creatorId ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">Yönetici</span>' : '';
+            const canKick = isOwner && uid !== me;
+            return `
+              <div class="flex items-center justify-between p-2 rounded-xl bg-slate-50 dark:bg-[#202c33]">
+                <div class="text-xs font-semibold flex items-center gap-2">${escapeHtml(u.name)} ${badge}</div>
+                ${canKick ? `<button type="button" onclick="kickGroupMember('${groupId}', '${uid}')" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 text-[11px] font-semibold">Çıkar</button>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button type="button" onclick="leaveGroup('${groupId}')" class="px-3 py-2 rounded-xl bg-amber-500 text-white text-xs font-bold">Gruptan Çık</button>
+          ${isOwner ? `<button type="button" onclick="deleteGroup('${groupId}')" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Grubu Sil</button>` : ''}
+          <button type="button" onclick="closeModal()" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">Kapat</button>
+        </div>
+      `);
+    }
+
+    function changeGroupPassword(e, groupId) {
+      e.preventDefault();
+      const g = state.groups[groupId];
+      if (!g || g.creatorId !== state.currentUserId) return;
+      const nextPass = (document.getElementById('newGrpPassInput').value || '').trim();
+      g.password = nextPass;
+      unlockedGroups[groupId] = !nextPass;
+      saveState();
+      broadcast({ type: 'GROUP_UPDATED' });
+      renderSidebar();
+      showToast(nextPass ? 'Grup şifresi güncellendi.' : 'Grup şifresiz yapıldı.');
+    }
+
+    function kickGroupMember(groupId, uid) {
+      const g = state.groups[groupId];
+      if (!g || g.creatorId !== state.currentUserId) return;
+      g.members = g.members.filter((m) => m !== uid);
+      saveState();
+      broadcast({ type: 'GROUP_UPDATED' });
+      openGroupManageModal(groupId);
+      showToast('Üye gruptan çıkarıldı.');
+    }
+
+    function leaveGroup(groupId) {
+      const g = state.groups[groupId];
+      const me = state.currentUserId;
+      if (!g || !me) return;
+      g.members = g.members.filter((m) => m !== me);
+      if (g.creatorId === me && g.members.length > 0) {
+        g.creatorId = g.members[0];
+        showToast('Yöneticilik otomatik devredildi.');
+      }
+      if (g.members.length === 0) {
+        delete state.groups[groupId];
+        delete state.groupMessages[groupId];
+      }
+      if (activeTarget.type === 'group' && activeTarget.id === groupId) {
+        activeTarget = { type: 'general', id: 'general' };
+        activeNav = 'general';
+      }
+      saveState();
+      broadcast({ type: 'GROUP_UPDATED' });
+      closeModal();
+      renderAll();
+      showToast('Gruptan ayrıldınız.');
+    }
+
+    function deleteGroup(groupId) {
+      const g = state.groups[groupId];
+      if (!g || g.creatorId !== state.currentUserId) return;
+      delete state.groups[groupId];
+      delete state.groupMessages[groupId];
+      if (activeTarget.type === 'group' && activeTarget.id === groupId) {
+        activeTarget = { type: 'general', id: 'general' };
+        activeNav = 'general';
+      }
+      saveState();
+      broadcast({ type: 'GROUP_DELETED' });
+      closeModal();
+      renderAll();
+      showToast('Grup silindi.');
+    }
+
+    // Hikayeler
+    function openStoryModal() {
+      pendingStoryAudio = null;
+      openModal(`
+        <h3 class="text-base font-bold">Hikaye Paylaş</h3>
+        <form onsubmit="publishStory(event)" class="space-y-3">
+          <input id="storyText" type="text" placeholder="Metin ekle (isteğe bağlı)" class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2 text-sm" />
+          <div>
+            <label class="block text-xs font-semibold mb-1">Fotoğraf / Video (Birden fazla seçilebilir - her biri ayrı hikaye olur)</label>
+            <input id="storyMediaFiles" type="file" accept="image/*,video/*" multiple class="w-full text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">Ses / Müzik Ekle (İsteğe Bağlı)</label>
+            <input id="storyAudioFile" type="file" accept="audio/*" onchange="handleStoryAudioSelect(event)" class="w-full text-xs" />
+            <div id="storyAudioLabel" class="text-[11px] text-emerald-600 mt-1"></div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">İptal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Paylaş</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleStoryAudioSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) {
+        pendingStoryAudio = null;
         return;
       }
       const reader = new FileReader();
       reader.onload = () => {
-        const dataUrl = String(reader.result || '');
-        draftStoryAudio = { dataUrl, name: file.name };
-        document.getElementById('storyAudioPreviewWrap').classList.remove('hidden');
-        document.getElementById('storyAudioName').textContent = file.name;
-        document.getElementById('storyAudioLabel').textContent = file.name;
-        const audio = document.getElementById('storyPreviewAudio');
-        audio.src = dataUrl;
-      };
-      reader.onerror = () => {
-        showToast('Ses dosyası okunurken hata oluştu.');
-        clearStoryAudio();
+        pendingStoryAudio = { dataUrl: reader.result, name: file.name };
+        const lbl = document.getElementById('storyAudioLabel');
+        if (lbl) lbl.textContent = `Seçilen ses/müzik: ${file.name}`;
       };
       reader.readAsDataURL(file);
     }
 
-    function openStoryModal() {
-      clearStoryMedia();
-      clearStoryAudio();
-      document.getElementById('storyModal').classList.remove('hidden');
-      document.getElementById('storyText').focus();
-    }
-
-    function closeStoryModal() {
-      clearStoryMedia();
-      clearStoryAudio();
-      document.getElementById('storyModal').classList.add('hidden');
-      document.getElementById('storyForm').reset();
-    }
-
-    function handleStoryMediaChange(ev) {
-      const file = ev.target?.files?.[0];
-      if (!file) return;
-      const isImage = file.type.startsWith('image/');
-      const isVideo = file.type.startsWith('video/');
-      if (!isImage && !isVideo) {
-        showToast('Lütfen resim veya video seçin.');
-        clearStoryMedia();
-        return;
-      }
-
-      // Yerel/BroadcastChannel sınırını zorlamamak için boyut kontrolü
-      const maxBytes = isVideo ? 18 * 1024 * 1024 : 5 * 1024 * 1024;
-      if (file.size > maxBytes) {
-        showToast(isVideo ? 'Video en fazla 18 MB olabilir.' : 'Resim en fazla 5 MB olabilir.');
-        clearStoryMedia();
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const rawUrl = String(reader.result || '');
-        const dataUrl = isImage ? await compressImageDataUrl(rawUrl, { maxSide: 1280, quality: 0.8 }) : rawUrl;
-        draftStoryMedia = {
-          type: isImage ? 'image' : 'video',
-          dataUrl,
-          name: file.name
-        };
-
-        const wrap = document.getElementById('storyMediaPreviewWrap');
-        const img = document.getElementById('storyPreviewImg');
-        const vid = document.getElementById('storyPreviewVideo');
-        wrap.classList.remove('hidden');
-
-        if (isImage) {
-          vid.pause();
-          vid.classList.add('hidden');
-          img.src = dataUrl;
-          img.classList.remove('hidden');
-        } else {
-          img.classList.add('hidden');
-          vid.src = dataUrl;
-          vid.classList.remove('hidden');
-        }
-      };
-      reader.onerror = () => {
-        showToast('Medya okunurken hata oluştu.');
-        clearStoryMedia();
-      };
-      reader.readAsDataURL(file);
-    }
-
-    document.getElementById('storyForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const text = document.getElementById('storyText').value.trim();
-      if ((!text && !draftStoryMedia && !draftStoryAudio) || !state.currentUserId) {
-        showToast('Metin yazın, fotoğraf/video veya ses/müzik seçin.');
-        return;
-      }
-
-      const story = {
-        id: `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
-        authorId: state.currentUserId,
-        text,
-        media: draftStoryMedia ? { type: draftStoryMedia.type, dataUrl: draftStoryMedia.dataUrl } : null,
-        audio: draftStoryAudio ? { dataUrl: draftStoryAudio.dataUrl, name: draftStoryAudio.name } : null,
-        createdAt: Date.now(),
-        seenBy: [state.currentUserId]
-      };
-
-      state.stories.push(story);
-      if (!saveState()) {
-        showToast('Depolama alanı doldu; hikaye yalnızca bu oturumda görünür.');
-      }
-      broadcast({ type: 'STORY_UPSERT', story });
-      closeStoryModal();
-      renderStoriesList();
-      showToast('Hikaye paylaşıldı.');
-    });
-
-    function renderStoriesList() {
-      const wrap = document.getElementById('storiesListView');
-      const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-      const active = state.stories.filter((s) => s.createdAt >= dayAgo);
-
-      const grouped = {};
-      active.forEach((s) => {
-        if (!grouped[s.authorId]) grouped[s.authorId] = [];
-        grouped[s.authorId].push(s);
+    function readFileAsDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
-
-      const entries = Object.entries(grouped);
-      if (!entries.length) {
-        wrap.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">Son 24 saatte paylaşılmış hikaye yok.</div>`;
-        return;
-      }
-
-      wrap.innerHTML = entries.map(([uid, list]) => {
-        const u = state.users[uid];
-        if (!u) return '';
-        const latest = list[list.length - 1];
-        const canDelete = uid === state.currentUserId;
-        const mediaBadge = latest.media?.type === 'video' ? '🎬 Video' : latest.media?.type === 'image' ? '🖼️ Resim' : '';
-        const audioBadge = latest.audio?.dataUrl ? '🎵 Müzik' : '';
-        const summary = [mediaBadge, audioBadge, latest.text].filter(Boolean).join(' · ');
-        return `
-          <div class="flex items-center gap-3 p-2.5 rounded-2xl hover:bg-slate-100 dark:hover:bg-[#202c33]/70 transition">
-            <button onclick="openStoryViewer('${uid}')" class="flex items-center gap-3 min-w-0 flex-1 text-left">
-              <div class="story-ring w-12 h-12 rounded-full shrink-0">
-                <img src="${getUserAvatar(u)}" onerror="this.onerror=null;this.src=makeInitialAvatar('${escapeHtml((u.name || 'V').charAt(0))}','#8b5cf6')" alt="" class="w-full h-full rounded-full object-cover ring-2 ring-white dark:ring-[#111b21]" />
-              </div>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-semibold truncate">${escapeHtml(u.name)}</div>
-                <div class="text-xs text-slate-500 dark:text-slate-400 truncate">${escapeHtml(summary)} · ${formatRel(latest.createdAt)}</div>
-              </div>
-            </button>
-            ${canDelete ? `<button type="button" onclick="deleteStoryById('${latest.id}')" class="px-2.5 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-semibold shrink-0">Sil</button>` : ''}
-          </div>
-        `;
-      }).join('');
     }
 
-    function openStoryViewer(authorId) {
-      const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-      viewerQueue = state.stories.filter((s) => s.authorId === authorId && s.createdAt >= dayAgo);
-      if (!viewerQueue.length) return;
-      viewerIdx = 0;
-      document.getElementById('storyViewerModal').classList.remove('hidden');
-      showViewerStory();
+    async function publishStory(e) {
+      e.preventDefault();
+      const me = state.currentUserId;
+      const text = (document.getElementById('storyText').value || '').trim();
+      const mediaFiles = Array.from(document.getElementById('storyMediaFiles')?.files || []);
+
+      if (!text && mediaFiles.length === 0 && !pendingStoryAudio) {
+        return showToast('Metin, fotoğraf/video veya ses seçin.');
+      }
+
+      const now = Date.now();
+      const timeLabel = new Date(now).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+      const created = [];
+
+      if (mediaFiles.length > 0) {
+        for (let i = 0; i < mediaFiles.length; i++) {
+          const file = mediaFiles[i];
+          const dataUrl = await readFileAsDataUrl(file);
+          created.push({
+            id: 's_' + now + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+            authorId: me,
+            text: i === 0 ? text : '',
+            mediaType: file.type.startsWith('video/') ? 'video' : 'image',
+            mediaUrl: dataUrl,
+            audio: pendingStoryAudio ? { ...pendingStoryAudio } : null,
+            createdAt: now + i,
+            timeLabel
+          });
+        }
+      } else {
+        created.push({
+          id: 's_' + now + '_' + Math.random().toString(36).slice(2, 5),
+          authorId: me,
+          text,
+          mediaType: 'text',
+          mediaUrl: '',
+          audio: pendingStoryAudio ? { ...pendingStoryAudio } : null,
+          createdAt: now,
+          timeLabel
+        });
+      }
+
+      state.stories.push(...created);
+      pendingStoryAudio = null;
+      if (!saveState()) return;
+      broadcast({ type: 'STORY_NEW' });
+      closeModal();
+      renderStories();
+      showToast(created.length > 1 ? `${created.length} ayrı hikaye paylaşıldı.` : 'Hikaye paylaşıldı.');
     }
 
-    function showViewerStory() {
-      clearTimeout(storyTimer);
-      cancelAnimationFrame(storyRafId);
-      isStoryPaused = false;
-      storyWasVideoPlaying = false;
-      storyWasAudioPlaying = false;
-      const s = viewerQueue[viewerIdx];
-      if (!s) return closeStoryViewer();
-
-      if (!s.seenBy.includes(state.currentUserId)) {
-        s.seenBy.push(state.currentUserId);
-        saveState();
-        broadcast({ type: 'STORY_UPSERT', story: s });
+    function viewStory(authorId) {
+      const me = state.currentUserId;
+      if (authorId !== me && !areFriends(me, authorId)) {
+        return showToast('Sadece arkadaşlarınızın hikayeleri görüntülenebilir.');
       }
+      const items = state.stories
+        .filter((s) => s.authorId === authorId && (authorId === me || !isBlocked(me, authorId)))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (!items.length) return;
 
-      const author = state.users[s.authorId];
-      const viewerAvatar = document.getElementById('viewerAvatar');
-      attachAvatarFallback(viewerAvatar, author?.name || 'V', '#10b981');
-      viewerAvatar.src = getUserAvatar(author);
-      document.getElementById('viewerAuthor').textContent = author?.name || 'Kullanıcı';
-      document.getElementById('viewerTime').textContent = formatRel(s.createdAt);
+      stopStoryLoop();
+      storySession = {
+        active: true,
+        items,
+        index: 0,
+        duration: 6000,
+        elapsed: 0,
+        paused: false,
+        holding: false,
+        pointerDownX: 0,
+        pointerDownTime: 0,
+        rafId: null,
+        lastTick: performance.now()
+      };
+      document.getElementById('storyViewer').classList.remove('hidden');
+      renderStorySlide();
+      startStoryLoop();
+    }
 
-      renderStoryProgressBars();
-
-      const imgEl = document.getElementById('viewerImage');
-      const vidEl = document.getElementById('viewerVideo');
-      const audEl = document.getElementById('viewerAudio');
-      const audBadgeEl = document.getElementById('viewerAudioBadge');
-      const audNameEl = document.getElementById('viewerAudioName');
-      const txtEl = document.getElementById('viewerText');
-
-      vidEl.pause();
-      vidEl.removeAttribute('src');
-      vidEl.onloadedmetadata = null;
-      vidEl.ontimeupdate = null;
-      audEl.pause();
-      audEl.removeAttribute('src');
-      audBadgeEl.classList.add('hidden');
-      imgEl.removeAttribute('src');
-      imgEl.classList.add('hidden');
-      vidEl.classList.add('hidden');
-
-      let countdownMs = 5500;
-      const hasAudio = Boolean(s.audio?.dataUrl);
-
-      if (hasAudio) {
-        audEl.src = s.audio.dataUrl;
-        audNameEl.textContent = s.audio.name || 'Müzik çalıyor';
-        audBadgeEl.classList.remove('hidden');
-        audEl.play().catch(() => {});
+    function closeStoryViewer() {
+      storySession.active = false;
+      stopStoryLoop();
+      const audioEl = document.getElementById('storyAudioPlayer');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
       }
+      document.getElementById('storyViewer').classList.add('hidden');
+    }
 
-      if (s.media?.type === 'image' && s.media.dataUrl) {
-        imgEl.src = s.media.dataUrl;
-        imgEl.classList.remove('hidden');
-        countdownMs = hasAudio ? 12000 : 6000;
-        startStoryCountdown(countdownMs);
-      } else if (s.media?.type === 'video' && s.media.dataUrl) {
-        vidEl.src = s.media.dataUrl;
-        vidEl.classList.remove('hidden');
-        vidEl.onloadedmetadata = () => {
-          const dur = Number.isFinite(vidEl.duration) && vidEl.duration > 0 ? vidEl.duration * 1000 : 12000;
-          startStoryCountdown(dur);
-        };
-        vidEl.ontimeupdate = () => {
-          if (vidEl.duration > 0) {
-            setActiveProgressBar(Math.min(100, (vidEl.currentTime / vidEl.duration) * 100));
+    function stopStoryLoop() {
+      if (storySession.rafId) {
+        cancelAnimationFrame(storySession.rafId);
+        storySession.rafId = null;
+      }
+    }
+
+    function startStoryLoop() {
+      stopStoryLoop();
+      storySession.lastTick = performance.now();
+      const tick = (now) => {
+        if (!storySession.active) return;
+        const dt = now - storySession.lastTick;
+        storySession.lastTick = now;
+
+        if (!storySession.paused && !storySession.holding) {
+          storySession.elapsed += dt;
+          updateStoryProgressBars();
+          if (storySession.elapsed >= storySession.duration) {
+            nextStorySlide(true);
+            return;
           }
-        };
-        vidEl.play().catch(() => startStoryCountdown(10000));
-      } else {
-        countdownMs = hasAudio ? 10000 : 5500;
-        startStoryCountdown(countdownMs);
-      }
-
-      txtEl.textContent = s.text || '';
-      txtEl.classList.toggle('hidden', !s.text);
-
-      const names = s.seenBy.map((id) => state.users[id]?.name).filter(Boolean);
-      document.getElementById('viewerSeenCount').textContent = `${s.seenBy.length} görüntülenme`;
-      document.getElementById('viewerSeenNames').textContent = names.length ? `· ${names.join(', ')}` : '';
-
-      const delBtn = document.getElementById('viewerDeleteBtn');
-      delBtn.classList.toggle('hidden', s.authorId !== state.currentUserId);
+        }
+        storySession.rafId = requestAnimationFrame(tick);
+      };
+      storySession.rafId = requestAnimationFrame(tick);
     }
 
-    function renderStoryProgressBars() {
-      const wrap = document.getElementById('storyProgressBars');
-      if (!wrap) return;
-      wrap.innerHTML = viewerQueue.map((_, idx) => {
-        const fill = idx < viewerIdx ? 100 : 0;
-        return `
-          <div class="flex-1 h-1 rounded-full bg-white/25 overflow-hidden">
-            <div id="storyBar_${idx}" class="h-full bg-white transition-[width] duration-75" style="width:${fill}%"></div>
+    function renderStorySlide() {
+      const item = storySession.items[storySession.index];
+      if (!item) return closeStoryViewer();
+      const author = state.users[item.authorId] || { name: 'Kullanıcı', avatar: DEFAULT_AVATAR };
+
+      document.getElementById('storyAuthorAvatar').src = getUserAvatar(author);
+      document.getElementById('storyAuthorName').textContent = author.name;
+      document.getElementById('storyTimeLabel').textContent = `${item.timeLabel || ''} · ${storySession.index + 1}/${storySession.items.length}`;
+
+      const barsWrap = document.getElementById('storyProgressBars');
+      barsWrap.innerHTML = storySession.items.map((_, idx) => `
+        <div class="h-1 flex-1 rounded-full bg-white/30 overflow-hidden">
+          <div id="storyBar_${idx}" class="h-full bg-white rounded-full" style="width:${idx < storySession.index ? '100%' : '0%'}"></div>
+        </div>
+      `).join('');
+
+      const stage = document.getElementById('storyMediaContainer');
+      storySession.elapsed = 0;
+      storySession.duration = 6000;
+
+      if (item.mediaType === 'image' && item.mediaUrl) {
+        stage.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center gap-3">
+            <img src="${item.mediaUrl}" class="max-h-full max-w-full rounded-2xl object-contain" />
+            ${item.text ? `<div class="px-4 py-2 rounded-2xl bg-black/60 text-sm font-semibold text-center">${escapeHtml(item.text)}</div>` : ''}
           </div>
         `;
-      }).join('');
-    }
-
-    function setActiveProgressBar(pct) {
-      const bar = document.getElementById(`storyBar_${viewerIdx}`);
-      if (bar) bar.style.width = `${Math.max(0, Math.min(100, pct))}%`;
-    }
-
-    function startStoryCountdown(durationMs) {
-      clearTimeout(storyTimer);
-      cancelAnimationFrame(storyRafId);
-      isStoryPaused = false;
-      storyDurationMs = Math.max(1500, durationMs);
-      storyRemainingMs = storyDurationMs;
-      storyStartTime = performance.now();
-
-      const tick = (now) => {
-        if (isStoryPaused) return;
-        const elapsed = now - storyStartTime;
-        const pct = ((storyDurationMs - storyRemainingMs + elapsed) / storyDurationMs) * 100;
-        setActiveProgressBar(pct);
-        if (pct < 100) {
-          storyRafId = requestAnimationFrame(tick);
+      } else if (item.mediaType === 'video' && item.mediaUrl) {
+        stage.innerHTML = `
+          <div class="w-full h-full flex flex-col items-center justify-center gap-3">
+            <video id="storyVideoEl" src="${item.mediaUrl}" autoplay playsinline class="max-h-full max-w-full rounded-2xl object-contain"></video>
+            ${item.text ? `<div class="px-4 py-2 rounded-2xl bg-black/60 text-sm font-semibold text-center">${escapeHtml(item.text)}</div>` : ''}
+          </div>
+        `;
+        const vid = document.getElementById('storyVideoEl');
+        if (vid) {
+          vid.onloadedmetadata = () => {
+            if (Number.isFinite(vid.duration) && vid.duration > 0) {
+              storySession.duration = Math.min(Math.max(vid.duration * 1000, 4000), 25000);
+            }
+          };
+          vid.onended = () => nextStorySlide(true);
         }
-      };
-      storyRafId = requestAnimationFrame(tick);
-      storyTimer = setTimeout(nextStory, storyRemainingMs);
-    }
-
-    function pauseStoryHold(ev) {
-      // Video oynatıcısının kendi kontrollerine basıldığında duraklatma çakışmasını önle
-      if (ev?.target?.closest('video')) return;
-      const modalOpen = !document.getElementById('storyViewerModal')?.classList.contains('hidden');
-      if (!modalOpen || isStoryPaused) return;
-
-      isStoryPaused = true;
-      clearTimeout(storyTimer);
-      cancelAnimationFrame(storyRafId);
-
-      const elapsed = Math.max(0, performance.now() - storyStartTime);
-      storyRemainingMs = Math.max(0, storyRemainingMs - elapsed);
-
-      const vidEl = document.getElementById('viewerVideo');
-      if (vidEl && !vidEl.classList.contains('hidden')) {
-        storyWasVideoPlaying = !vidEl.paused && !vidEl.ended;
-        vidEl.pause();
       } else {
-        storyWasVideoPlaying = false;
+        stage.innerHTML = `<div class="p-6 rounded-3xl bg-emerald-600 text-white text-center text-lg font-bold max-w-sm">${escapeHtml(item.text || '')}</div>`;
       }
 
-      const audEl = document.getElementById('viewerAudio');
-      if (audEl && audEl.getAttribute('src')) {
-        storyWasAudioPlaying = !audEl.paused && !audEl.ended;
-        audEl.pause();
+      const audioBar = document.getElementById('storyAudioBar');
+      const audioEl = document.getElementById('storyAudioPlayer');
+      if (item.audio?.dataUrl) {
+        audioBar.classList.remove('hidden');
+        audioEl.src = item.audio.dataUrl;
+        audioEl.play().catch(() => {});
       } else {
-        storyWasAudioPlaying = false;
+        audioBar.classList.add('hidden');
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+      }
+
+      updateStoryProgressBars();
+    }
+
+    function updateStoryProgressBars() {
+      for (let i = 0; i < storySession.items.length; i++) {
+        const bar = document.getElementById('storyBar_' + i);
+        if (!bar) continue;
+        if (i < storySession.index) bar.style.width = '100%';
+        else if (i > storySession.index) bar.style.width = '0%';
+        else {
+          const pct = Math.min(100, Math.max(0, (storySession.elapsed / storySession.duration) * 100));
+          bar.style.width = pct + '%';
+        }
       }
     }
 
-    function resumeStoryHold() {
-      const modalOpen = !document.getElementById('storyViewerModal')?.classList.contains('hidden');
-      if (!modalOpen || !isStoryPaused) return;
-
-      isStoryPaused = false;
-      storyStartTime = performance.now();
-
-      const audEl = document.getElementById('viewerAudio');
-      if (audEl && audEl.getAttribute('src') && storyWasAudioPlaying) {
-        audEl.play().catch(() => {});
+    function nextStorySlide(fromAuto = false) {
+      if (!storySession.active) return;
+      if (storySession.index < storySession.items.length - 1) {
+        storySession.index++;
+        renderStorySlide();
+        startStoryLoop();
+      } else {
+        closeStoryViewer();
+        if (fromAuto) showToast('Hikaye sona erdi.');
       }
-      storyWasAudioPlaying = false;
-
-      const vidEl = document.getElementById('viewerVideo');
-      if (vidEl && !vidEl.classList.contains('hidden')) {
-        if (storyWasVideoPlaying) {
-          vidEl.play().catch(() => {});
-        }
-        storyWasVideoPlaying = false;
-        return;
-      }
-
-      const tick = (now) => {
-        if (isStoryPaused) return;
-        const elapsed = now - storyStartTime;
-        const pct = ((storyDurationMs - storyRemainingMs + elapsed) / storyDurationMs) * 100;
-        setActiveProgressBar(pct);
-        if (pct < 100) {
-          storyRafId = requestAnimationFrame(tick);
-        }
-      };
-      storyRafId = requestAnimationFrame(tick);
-      storyTimer = setTimeout(nextStory, Math.max(100, storyRemainingMs));
     }
 
-    function nextStory() {
-      if (viewerIdx + 1 < viewerQueue.length) {
-        viewerIdx += 1;
-        showViewerStory();
+    function prevStorySlide() {
+      if (!storySession.active) return;
+      if (storySession.index > 0) {
+        storySession.index--;
+        renderStorySlide();
+        startStoryLoop();
       } else {
         closeStoryViewer();
       }
     }
 
-    function closeStoryViewer() {
-      clearTimeout(storyTimer);
-      cancelAnimationFrame(storyRafId);
-      isStoryPaused = false;
-      storyWasVideoPlaying = false;
-      const vidEl = document.getElementById('viewerVideo');
-      if (vidEl) {
-        vidEl.pause();
-        vidEl.removeAttribute('src');
-        vidEl.onloadedmetadata = null;
-        vidEl.ontimeupdate = null;
+    function setStoryHoldState(holding) {
+      storySession.holding = holding;
+      const badge = document.getElementById('storyPauseBadge');
+      if (badge) badge.classList.toggle('hidden', !holding);
+      const vid = document.getElementById('storyVideoEl');
+      const audioEl = document.getElementById('storyAudioPlayer');
+      if (holding) {
+        vid?.pause();
+        if (audioEl && !audioEl.paused) audioEl.pause();
+      } else {
+        vid?.play().catch(() => {});
+        if (storySession.items[storySession.index]?.audio?.dataUrl && audioEl?.paused) {
+          audioEl.play().catch(() => {});
+        }
       }
-      const audEl = document.getElementById('viewerAudio');
-      if (audEl) {
-        audEl.pause();
-        audEl.removeAttribute('src');
-      }
-      viewerQueue = [];
-      viewerIdx = 0;
-      document.getElementById('storyViewerModal').classList.add('hidden');
     }
 
-    function deleteStoryById(storyId) {
-      const target = state.stories.find((s) => s.id === storyId);
-      if (!target || target.authorId !== state.currentUserId) return;
+    function handleStoryPointerDown(e) {
+      if (e.target.closest('audio') || e.target.closest('button')) return;
+      storySession.pointerDownX = e.clientX;
+      storySession.pointerDownTime = performance.now();
+      setStoryHoldState(true);
+    }
 
-      clearTimeout(storyTimer);
-      state.stories = state.stories.filter((s) => s.id !== storyId);
-      saveState();
-      broadcast({ type: 'DELETE_STORY', storyId });
+    function handleStoryPointerUp(e) {
+      if (!storySession.holding) return;
+      const elapsedHold = performance.now() - storySession.pointerDownTime;
+      setStoryHoldState(false);
+      if (e.target.closest('audio') || e.target.closest('button')) return;
 
-      viewerQueue = viewerQueue.filter((s) => s.id !== storyId);
-      const modalOpen = !document.getElementById('storyViewerModal').classList.contains('hidden');
-      if (modalOpen) {
-        if (viewerQueue.length > 0) {
-          viewerIdx = Math.min(viewerIdx, viewerQueue.length - 1);
-          showViewerStory();
+      if (elapsedHold < 260) {
+        const rect = document.getElementById('storyStage').getBoundingClientRect();
+        const relX = (e.clientX || rect.left + rect.width / 2) - rect.left;
+        if (relX < rect.width * 0.35) prevStorySlide();
+        else nextStorySlide(false);
+      }
+    }
+
+    function insertEmoji(em) {
+      const input = document.getElementById('messageInput');
+      input.value += em;
+      input.focus();
+    }
+
+    function handleMediaSelect(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingAttachment = {
+          type: file.type.startsWith('video/') ? 'video' : 'image',
+          dataUrl: reader.result,
+          name: file.name
+        };
+        renderAttachmentPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function toggleAudioRecording() {
+      const btn = document.getElementById('recordBtn');
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        btn.classList.remove('bg-rose-600', 'text-white');
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) return showToast('Tarayıcı ses kaydını desteklemiyor.');
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => audioChunks.push(ev.data);
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(audioChunks, { type: 'audio/webm' });
+          const reader = new FileReader();
+          reader.onload = () => {
+            pendingAttachment = { type: 'audio', dataUrl: reader.result, name: 'Ses kaydı' };
+            renderAttachmentPreview();
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        btn.classList.add('bg-rose-600', 'text-white');
+        showToast('Kaydediliyor... Durdurmak için tekrar basın.');
+      } catch (_) {
+        showToast('Mikrofon izni verilmedi.');
+      }
+    }
+
+    function renderAttachmentPreview() {
+      const wrap = document.getElementById('attachmentPreview');
+      const content = document.getElementById('attachmentPreviewContent');
+      if (!pendingAttachment && !replyToMessage) return wrap.classList.add('hidden');
+      wrap.classList.remove('hidden');
+
+      const parts = [];
+      if (replyToMessage) {
+        const rSender = state.users[replyToMessage.senderId]?.name || 'Kullanıcı';
+        const rText = replyToMessage.text || (replyToMessage.attachment ? 'Medya' : '');
+        parts.push(`
+          <div class="flex items-center gap-2 pr-2 border-r border-slate-200 dark:border-slate-700">
+            <span class="text-emerald-600 font-bold">↩</span>
+            <div class="min-w-0">
+              <div class="font-bold text-emerald-600">${escapeHtml(rSender)}</div>
+              <div class="text-slate-500 truncate max-w-[180px]">${escapeHtml(rText)}</div>
+            </div>
+            <button type="button" onclick="clearReplyTo()" class="text-[11px] text-rose-500 font-semibold">✕</button>
+          </div>
+        `);
+      }
+      if (pendingAttachment) {
+        if (pendingAttachment.type === 'image') {
+          parts.push(`<img src="${pendingAttachment.dataUrl}" class="w-12 h-12 rounded-lg object-cover" /><span>${escapeHtml(pendingAttachment.name)}</span>`);
+        } else if (pendingAttachment.type === 'video') {
+          parts.push(`<span>🎬 ${escapeHtml(pendingAttachment.name)}</span>`);
         } else {
+          parts.push(`<span>🎤 Ses kaydı hazır</span>`);
+        }
+      }
+      content.innerHTML = parts.join('');
+    }
+
+    function clearPendingAttachment() {
+      pendingAttachment = null;
+      document.getElementById('mediaInput').value = '';
+      renderAttachmentPreview();
+    }
+
+    function setReplyTo(msgId) {
+      const arr = getActiveMessagesArray();
+      const found = arr.find((m) => m.id === msgId);
+      if (!found) return;
+      replyToMessage = {
+        id: found.id,
+        senderId: found.senderId,
+        text: found.text || '',
+        hasAttachment: !!found.attachment
+      };
+      renderAttachmentPreview();
+      document.getElementById('messageInput')?.focus();
+    }
+
+    function clearReplyTo() {
+      replyToMessage = null;
+      renderAttachmentPreview();
+    }
+
+    function getActiveMessagesArray() {
+      const me = state.currentUserId;
+      if (activeTarget.type === 'general') {
+        state.generalMessages = state.generalMessages || [];
+        return state.generalMessages;
+      }
+      if (activeTarget.type === 'user') {
+        const key = getPrivateChatKey(me, activeTarget.id);
+        state.privateMessages[key] = state.privateMessages[key] || [];
+        return state.privateMessages[key];
+      }
+      if (activeTarget.type === 'group') {
+        state.groupMessages[activeTarget.id] = state.groupMessages[activeTarget.id] || [];
+        return state.groupMessages[activeTarget.id];
+      }
+      return [];
+    }
+
+    function openEditMessageModal(msgId) {
+      const arr = getActiveMessagesArray();
+      const msg = arr.find((m) => m.id === msgId);
+      if (!msg || msg.senderId !== state.currentUserId) return;
+      openModal(`
+        <h3 class="text-base font-bold">Mesajı Düzenle</h3>
+        <form onsubmit="submitEditMessage(event, '${msgId}')" class="space-y-3">
+          <textarea id="editMessageInput" rows="3" required class="w-full rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-[#202c33] px-3.5 py-2 text-sm outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(msg.text || '')}</textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">İptal</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Kaydet</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function submitEditMessage(e, msgId) {
+      e.preventDefault();
+      const input = document.getElementById('editMessageInput');
+      const nextText = (input?.value || '').trim();
+      if (!nextText) return showToast('Mesaj boş olamaz.');
+      const arr = getActiveMessagesArray();
+      const msg = arr.find((m) => m.id === msgId);
+      if (!msg || msg.senderId !== state.currentUserId) return;
+      msg.text = nextText;
+      msg.edited = true;
+      saveState();
+      broadcast({ type: 'MSG_EDITED' });
+      closeModal();
+      renderMessages();
+      showToast('Mesaj güncellendi.');
+    }
+
+    function deleteMessage(msgId) {
+      const me = state.currentUserId;
+      const arr = getActiveMessagesArray();
+      const idx = arr.findIndex((m) => m.id === msgId && m.senderId === me);
+      if (idx === -1) return;
+      arr.splice(idx, 1);
+      saveState();
+      broadcast({ type: 'MSG_DELETED' });
+      renderMessages();
+      showToast('Mesaj silindi.');
+    }
+
+    // Mesaj Gönderme & Render
+    function sendMessage(e) {
+      e.preventDefault();
+      const me = state.currentUserId;
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text && !pendingAttachment) return;
+
+      const msg = {
+        id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        senderId: me,
+        text,
+        replyTo: replyToMessage ? { ...replyToMessage } : null,
+        attachment: pendingAttachment ? { ...pendingAttachment } : null,
+        createdAt: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      const targetArr = getActiveMessagesArray();
+      targetArr.push(msg);
+
+      input.value = '';
+      replyToMessage = null;
+      clearPendingAttachment();
+      document.getElementById('emojiPicker').classList.add('hidden');
+      saveState();
+      broadcast({ type: 'MSG_NEW' });
+      renderMessages();
+    }
+
+    function switchNav(nav) {
+      activeNav = nav;
+      ['general', 'chats', 'groups', 'requests'].forEach((k) => {
+        const btn = document.getElementById('nav' + k.charAt(0).toUpperCase() + k.slice(1));
+        btn.className = k === nav
+          ? 'py-2 rounded-xl bg-emerald-600 text-white relative'
+          : 'py-2 rounded-xl hover:bg-slate-100 dark:hover:bg-[#202c33] relative';
+      });
+      if (nav === 'general') {
+        activeTarget = { type: 'general', id: 'general' };
+        renderHeader();
+        renderMessages();
+      }
+      renderSidebar();
+    }
+
+    function updateReqBadge() {
+      const me = state.currentUserId;
+      const count =
+        state.friendRequests.filter((r) => r.to === me && r.status === 'pending' && !isBlocked(me, r.from)).length +
+        (state.groupInvites || []).filter((i) => i.to === me && i.status === 'pending' && !isBlocked(me, i.from)).length;
+      const badge = document.getElementById('reqBadge');
+      badge.textContent = count;
+      badge.classList.toggle('hidden', count === 0);
+    }
+
+    function renderStories() {
+      const me = state.currentUserId;
+      const bar = document.getElementById('storiesBar');
+      const friendIds = new Set(getMyFriendIds());
+      const byAuthor = {};
+      state.stories.forEach((s) => {
+        if (!state.users[s.authorId]) return;
+        const isMe = s.authorId === me;
+        if (!isMe && !friendIds.has(s.authorId)) return;
+        if (!isMe && isBlocked(me, s.authorId)) return;
+        byAuthor[s.authorId] = s;
+      });
+      bar.innerHTML = Object.keys(byAuthor).map((uid) => {
+        const u = state.users[uid];
+        return `
+          <button type="button" onclick="viewStory('${uid}')" class="flex flex-col items-center gap-1 shrink-0">
+            <img src="${getUserAvatar(u)}" class="w-12 h-12 rounded-full object-cover ring-2 ring-emerald-500" />
+            <span class="text-[10px] max-w-[56px] truncate">${escapeHtml(u.name.split(' ')[0])}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSidebar() {
+      const me = state.currentUserId;
+      const box = document.getElementById('sidebarContent');
+
+      if (activeNav === 'general' || activeNav === 'chats') {
+        const friends = getMyFriendIds();
+        const addBox = `
+          <form onsubmit="submitAddFriendByHandle(event)" class="flex gap-1.5 p-2 rounded-2xl bg-slate-50 dark:bg-[#202c33]">
+            <input id="addFriendHandleInput" type="text" placeholder="Kullanıcı adı ile ekle (@...)" class="flex-1 bg-transparent text-xs outline-none px-1" />
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Ekle</button>
+          </form>
+        `;
+        const listHtml = friends.length
+          ? friends.map((fid) => {
+              const u = state.users[fid];
+              if (!u) return '';
+              const active = activeTarget.type === 'user' && activeTarget.id === fid;
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl ${active ? 'bg-emerald-50 dark:bg-emerald-950/40' : 'hover:bg-slate-50 dark:hover:bg-[#202c33]'}">
+                  <button type="button" onclick="openPrivateChat('${fid}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                    <img src="${getUserAvatar(u)}" class="w-10 h-10 rounded-full object-cover shrink-0" />
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${escapeHtml(u.name)}</div>
+                      <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.handle)}</div>
+                    </div>
+                  </button>
+                  <button type="button" onclick="openRemoveFriendModal('${fid}')" class="px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-[11px] font-semibold">Sil</button>
+                </div>
+              `;
+            }).join('')
+          : '<div class="p-4 text-center text-xs text-slate-500">Henüz arkadaşınız yok.</div>';
+        box.innerHTML = addBox + listHtml;
+        return;
+      }
+
+      if (activeNav === 'groups') {
+        const allGroups = Object.values(state.groups || {});
+        const myGroups = allGroups.filter((g) => Array.isArray(g.members) && g.members.includes(me));
+        const otherGroups = allGroups.filter((g) => !Array.isArray(g.members) || !g.members.includes(me));
+        const pendingInvites = (state.groupInvites || []).filter(
+          (i) => i.to === me && i.status === 'pending' && !isBlocked(me, i.from) && state.groups?.[i.groupId]
+        );
+        const createBtn = `<button type="button" onclick="openCreateGroupModal()" class="w-full py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">+ Yeni Grup Oluştur</button>`;
+        const invitesHtml = pendingInvites.length ? `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-semibold text-emerald-600 px-1">Bekleyen Grup Davetleri</div>
+            ${pendingInvites.map((inv) => {
+              const g = state.groups[inv.groupId];
+              const u = state.users[inv.from];
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30">
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold truncate">${escapeHtml(g.name)}</div>
+                    <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u?.name || 'Kullanıcı')} davet etti</div>
+                  </div>
+                  <div class="flex gap-1 shrink-0">
+                    <button type="button" onclick="acceptGroupInvite('${inv.id}')" class="px-2 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Onayla</button>
+                    <button type="button" onclick="rejectGroupInvite('${inv.id}')" class="px-2 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px]">Reddet</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+        const listHtml = myGroups.length
+          ? myGroups.map((g) => `
+              <button type="button" onclick="openGroupChat('${g.id}')" class="w-full flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-[#202c33] hover:bg-slate-100 text-left">
+                <div>
+                  <div class="text-xs font-bold">${escapeHtml(g.name)}</div>
+                  <div class="text-[10px] text-slate-500">${g.members.length} üye · ${g.password ? 'Şifreli' : 'Şifresiz'}</div>
+                </div>
+                <span class="text-xs">${g.password ? '🔒' : '🔓'}</span>
+              </button>
+            `).join('')
+          : '<div class="p-4 text-center text-xs text-slate-500">Henüz bir grupta değilsiniz.</div>';
+        const otherHtml = otherGroups.length ? `
+          <div class="pt-2 space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-500 px-1">Diğer Gruplar (Katılabilirsin)</div>
+            ${otherGroups.map((g) => {
+              const invited = pendingInvites.some((i) => i.groupId === g.id);
+              const blockedCreator = isBlocked(me, g.creatorId);
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50/70 dark:bg-[#202c33]/60 border border-dashed border-slate-200 dark:border-slate-700">
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold truncate">${escapeHtml(g.name)}</div>
+                    <div class="text-[10px] text-slate-500">${(g.members || []).length} üye · ${g.password ? 'Şifreli' : 'Şifresiz'}</div>
+                  </div>
+                  ${blockedCreator
+                    ? '<span class="text-[10px] font-semibold px-2 py-1 rounded-lg bg-rose-100 text-rose-700 shrink-0">Engelli</span>'
+                    : `<button type="button" onclick="joinGroupDirect('${g.id}')" class="text-[11px] font-bold px-2.5 py-1 rounded-xl ${invited ? 'bg-emerald-600 text-white' : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'} shrink-0">${g.password ? '🔒 Katıl' : 'Katıl'}</button>`
+                  }
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+        box.innerHTML = createBtn + invitesHtml + listHtml + otherHtml;
+        return;
+      }
+
+      if (activeNav === 'requests') {
+        const incomingFriends = state.friendRequests.filter((r) => r.to === me && r.status === 'pending' && !isBlocked(me, r.from));
+        const outgoingFriends = state.friendRequests.filter((r) => r.from === me && r.status === 'pending' && !isBlocked(me, r.to));
+        const incomingInvites = (state.groupInvites || []).filter((i) => i.to === me && i.status === 'pending' && !isBlocked(me, i.from));
+        const blockedIds = getBlockedIds(me);
+
+        const invitesHtml = incomingInvites.map((inv) => {
+          const g = state.groups?.[inv.groupId];
+          const u = state.users[inv.from];
+          if (!g || !u) return '';
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${escapeHtml(g.name)}</div>
+                <div class="text-[10px] text-slate-500 truncate">${escapeHtml(u.name)} davet etti</div>
+              </div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="acceptGroupInvite('${inv.id}')" class="px-2 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Onayla</button>
+                <button type="button" onclick="rejectGroupInvite('${inv.id}')" class="px-2 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px]">Reddet</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const friendsHtml = incomingFriends.map((r) => {
+          const u = state.users[r.from];
+          if (!u) return '';
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#202c33]">
+              <div class="text-xs font-bold truncate">${escapeHtml(u.name)} <span class="text-slate-400 font-normal">${escapeHtml(u.handle)}</span></div>
+              <div class="flex gap-1 shrink-0">
+                <button type="button" onclick="acceptFriendRequest('${r.id}')" class="px-2 py-1 rounded-xl bg-emerald-600 text-white text-[11px] font-bold">Kabul</button>
+                <button type="button" onclick="rejectFriendRequest('${r.id}')" class="px-2 py-1 rounded-xl bg-slate-200 dark:bg-slate-700 text-[11px]">Red</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const outgoingHtml = outgoingFriends.length ? `
+          <div class="pt-2 space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-500 px-1">Gönderilen İstekler</div>
+            ${outgoingFriends.map((r) => {
+              const u = state.users[r.to];
+              if (!u) return '';
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-slate-50 dark:bg-[#202c33]">
+                  <div class="text-xs font-semibold truncate">${escapeHtml(u.name)}</div>
+                  <button type="button" onclick="cancelFriendRequest('${u.id}')" class="px-2.5 py-1 rounded-xl bg-rose-50 text-rose-600 text-[11px] font-semibold">İptal Et</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const blockedHtml = blockedIds.length ? `
+          <div class="pt-2 space-y-1.5">
+            <div class="text-[11px] font-semibold text-slate-500 px-1">Engellenen Kullanıcılar</div>
+            ${blockedIds.map((uid) => {
+              const u = state.users[uid];
+              if (!u) return '';
+              return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/30">
+                  <div class="text-xs font-semibold truncate">${escapeHtml(u.name)} <span class="text-slate-400 font-normal">${escapeHtml(u.handle)}</span></div>
+                  <button type="button" onclick="unblockUser('${uid}')" class="px-2.5 py-1 rounded-xl bg-white dark:bg-[#111b21] border border-slate-200 dark:border-slate-700 text-[11px] font-semibold">Engeli Kaldır</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
+
+        const combined = invitesHtml + friendsHtml + outgoingHtml + blockedHtml;
+        box.innerHTML = combined || '<div class="p-6 text-center text-xs text-slate-500">Bekleyen istek veya engel yok.</div>';
+      }
+    }
+
+    function openPrivateChat(friendId) {
+      activeTarget = { type: 'user', id: friendId };
+      renderHeader();
+      renderMessages();
+      renderSidebar();
+    }
+
+    function renderHeader() {
+      const titleEl = document.getElementById('chatTitle');
+      const subEl = document.getElementById('chatSubtitle');
+      const actions = document.getElementById('headerActions');
+      actions.innerHTML = '';
+
+      if (activeTarget.type === 'general') {
+        titleEl.textContent = 'Genel Sohbet';
+        subEl.textContent = 'Herkese açık akış';
+      } else if (activeTarget.type === 'user') {
+        const u = state.users[activeTarget.id];
+        if (!u) return;
+        titleEl.textContent = u.name;
+        subEl.textContent = u.handle;
+        actions.innerHTML = `
+          <button type="button" onclick="openChatBgModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">🎨 Arka Plan</button>
+          <button type="button" onclick="openRemoveFriendModal('${u.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 text-xs font-semibold">Arkadaşı Sil</button>
+          <button type="button" onclick="blockUser('${u.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Engelle</button>
+        `;
+      } else if (activeTarget.type === 'group') {
+        const g = state.groups[activeTarget.id];
+        if (!g) return;
+        titleEl.textContent = g.name;
+        subEl.textContent = `${g.members.length} üye`;
+        actions.innerHTML = `
+          <button type="button" onclick="openGroupManageModal('${g.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-[#202c33] text-xs font-semibold">⚙️ Yönet</button>
+        `;
+      }
+      applyChatBackground();
+    }
+
+    function renderMessages() {
+      const me = state.currentUserId;
+      const list = document.getElementById('messagesList');
+      const msgs = getActiveMessagesArray();
+
+      list.innerHTML = msgs.map((m) => {
+        if (m.senderId !== me && isBlocked(me, m.senderId)) return '';
+        const sender = state.users[m.senderId] || { name: 'Kullanıcı', avatar: DEFAULT_AVATAR };
+        const isMine = m.senderId === me;
+
+        let replyHtml = '';
+        if (m.replyTo) {
+          const rName = state.users[m.replyTo.senderId]?.name || 'Kullanıcı';
+          const rSnippet = m.replyTo.text || (m.replyTo.hasAttachment ? 'Medya' : '');
+          replyHtml = `
+            <div class="mb-1.5 px-2.5 py-1.5 rounded-xl text-[11px] border-l-2 ${isMine ? 'bg-emerald-700/60 border-white/80 text-white/95' : 'bg-slate-100 dark:bg-[#111b21] border-emerald-500 text-slate-600 dark:text-slate-300'}">
+              <div class="font-bold">${escapeHtml(rName)}</div>
+              <div class="truncate">${escapeHtml(rSnippet)}</div>
+            </div>
+          `;
+        }
+
+        let attHtml = '';
+        if (m.attachment) {
+          if (m.attachment.type === 'image') attHtml = `<img src="${m.attachment.dataUrl}" class="max-w-[240px] rounded-xl mb-1.5" />`;
+          else if (m.attachment.type === 'video') attHtml = `<video src="${m.attachment.dataUrl}" controls class="max-w-[240px] rounded-xl mb-1.5"></video>`;
+          else if (m.attachment.type === 'audio') attHtml = `<audio src="${m.attachment.dataUrl}" controls class="max-w-[220px] mb-1.5"></audio>`;
+        }
+
+        const canFriend = activeTarget.type === 'general' && !isMine && !areFriends(me, m.senderId);
+        const pending = canFriend && hasPendingRequest(me, m.senderId);
+        const generalActions = activeTarget.type === 'general' && !isMine ? `
+          ${canFriend ? `<button type="button" onclick="${pending ? `cancelFriendRequest('${m.senderId}')` : `sendFriendRequest('${m.senderId}')`}" class="text-[10px] font-semibold ${pending ? 'text-rose-500' : 'text-emerald-600'}">${pending ? 'İstek Gönderildi (İptal)' : 'Arkadaş Ekle'}</button>` : ''}
+          <button type="button" onclick="blockUser('${m.senderId}')" class="text-[10px] text-rose-500">Engelle</button>
+        ` : '';
+
+        const msgActions = `
+          <div class="flex items-center gap-2 mt-1 px-1 ${isMine ? 'justify-end' : 'justify-start'}">
+            <button type="button" onclick="setReplyTo('${m.id}')" class="text-[10px] text-slate-500 hover:text-emerald-600 font-semibold">Yanıtla</button>
+            ${isMine ? `
+              <button type="button" onclick="openEditMessageModal('${m.id}')" class="text-[10px] text-slate-500 hover:text-emerald-600 font-semibold">Düzenle</button>
+              <button type="button" onclick="deleteMessage('${m.id}')" class="text-[10px] text-rose-500 hover:underline font-semibold">Sil</button>
+            ` : ''}
+            ${generalActions}
+          </div>
+        `;
+
+        return `
+          <div class="flex flex-col ${isMine ? 'items-end' : 'items-start'}">
+            <div class="flex items-end gap-2 max-w-[85%] sm:max-w-md ${isMine ? 'flex-row-reverse' : 'flex-row'}">
+              <img src="${getUserAvatar(sender)}" alt="${escapeHtml(sender.name)}" class="w-7 h-7 rounded-full object-cover shrink-0 bg-slate-200" />
+              <div class="rounded-2xl px-3.5 py-2 shadow-sm ${isMine ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-[#202c33]'}">
+                ${!isMine ? `<div class="text-[10px] font-bold opacity-75 mb-0.5">${escapeHtml(sender.name)}</div>` : ''}
+                ${replyHtml}
+                ${attHtml}
+                ${m.text ? `<div class="text-sm break-words">${escapeHtml(m.text)}</div>` : ''}
+                <div class="text-[9px] opacity-70 text-right mt-1">${m.edited ? 'düzenlendi · ' : ''}${escapeHtml(m.createdAt || '')}</div>
+              </div>
+            </div>
+            ${msgActions}
+          </div>
+        `;
+      }).join('');
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function renderAll() {
+      const meUser = state.users[state.currentUserId];
+      if (!meUser) return;
+      document.getElementById('meAvatar').src = getUserAvatar(meUser);
+      document.getElementById('meName').textContent = meUser.name;
+      document.getElementById('meHandle').textContent = meUser.handle;
+      updateReqBadge();
+      renderStories();
+      renderSidebar();
+      renderHeader();
+      renderMessages();
+    }
+
+    function openModal(html) {
+      document.getElementById('modalBox').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      document.getElementById('regAvatarPreview').src = DEFAULT_AVATAR;
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      if (loginForm) loginForm.addEventListener('submit', handleLogin);
+      if (registerForm) registerForm.addEventListener('submit', handleRegister);
+
+      document.addEventListener('keydown', (e) => {
+        if (!storySession.active) return;
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          nextStorySlide(false);
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          prevStorySlide();
+        } else if (e.key === 'Escape') {
           closeStoryViewer();
         }
+      });
+
+      if (state.currentUserId && state.users[state.currentUserId]) {
+        enterApp();
+      } else {
+        switchAuthTab('login');
       }
-      renderStoriesList();
-      showToast('Hikaye silindi.');
-    }
-
-    function deleteCurrentStory() {
-      const current = viewerQueue[viewerIdx];
-      if (current) deleteStoryById(current.id);
-    }
-
-    // --- Profil ---
-    function openProfileModal() {
-      const me = state.users[state.currentUserId];
-      if (!me) return;
-      draftProfileAvatar = getUserAvatar(me);
-      const profImg = document.getElementById('profAvatarPreview');
-      attachAvatarFallback(profImg, me.name || 'V', '#10b981');
-      profImg.src = draftProfileAvatar;
-      const input = document.getElementById('profAvatarInput');
-      if (input) input.value = '';
-      document.getElementById('profName').value = me.name;
-      document.getElementById('profBio').value = me.bio || '';
-      document.getElementById('profileModal').classList.remove('hidden');
-    }
-
-    function closeProfileModal() {
-      draftProfileAvatar = null;
-      document.getElementById('profileModal').classList.add('hidden');
-    }
-
-    function logout() {
-      try {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        }
-      } catch (_) {}
-      mediaRecorder = null;
-      audioChunks = [];
-
-      closeStoryViewer();
-      closeStoryModal();
-      closeProfileModal();
-      closeDeleteMsgModal();
-      cancelReply();
-      clearDraftMedia();
-      openActionMsgId = null;
-
-      state.currentUserId = null;
-      state.activeChatId = null;
-      saveState();
-
-      document.getElementById('activeChatView')?.classList.add('hidden');
-      document.getElementById('emptyChatState')?.classList.remove('hidden');
-      document.getElementById('appShell')?.classList.add('hidden');
-      document.getElementById('authScreen')?.classList.remove('hidden');
-
-      document.getElementById('loginForm')?.reset();
-      document.getElementById('registerForm')?.reset();
-      switchAuthTab('login');
-      showToast('Oturum kapatıldı.');
-    }
-
-    document.getElementById('profileForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const me = state.users[state.currentUserId];
-      if (!me) return;
-      me.name = document.getElementById('profName').value.trim() || me.name;
-      me.bio = document.getElementById('profBio').value.trim();
-      if (draftProfileAvatar) me.avatar = draftProfileAvatar;
-      me.updatedAt = Date.now();
-      if (!saveState()) {
-        showToast('Depolama alanı doldu; profil yalnızca bu oturumda güncellendi.');
-      }
-      broadcast({ type: 'USER_UPSERT', user: me });
-      closeProfileModal();
-      refreshUI();
-      showToast('Profil güncellendi.');
     });
-
-    // --- Sekmeler Arası Canlı Senkronizasyon ---
-    if (channel) {
-      channel.onmessage = (ev) => {
-        const p = ev.data;
-        if (!p || !p.type) return;
-
-        if (p.type === 'USER_UPSERT' && p.user?.id) {
-          state.users[p.user.id] = p.user;
-          saveState();
-          refreshUI();
-        } else if (p.type === 'CHAT_SYNC' && p.key && p.chat) {
-          state.chats[p.key] = p.chat;
-          if (state.currentUserId && state.activeChatId && pairKey(state.currentUserId, state.activeChatId) === p.key) {
-            markChatAsRead(state.activeChatId);
-          }
-          saveState();
-          renderMessages();
-          renderChatList();
-        } else if (p.type === 'CHAT_READ' && p.key && p.readerId) {
-          const chat = state.chats[p.key];
-          if (chat?.messages) {
-            chat.messages.forEach((m) => {
-              if (m.senderId !== p.readerId) m.status = 'read';
-            });
-            saveState();
-            renderMessages();
-          }
-        } else if (p.type === 'DELETE_MESSAGE' && p.key && p.messageId) {
-          if (state.chats[p.key]?.messages) {
-            state.chats[p.key].messages = state.chats[p.key].messages.filter((m) => m.id !== p.messageId);
-          }
-          saveState();
-          renderMessages();
-          renderChatList();
-        } else if (p.type === 'STORY_UPSERT' && p.story?.id) {
-          const i = state.stories.findIndex((s) => s.id === p.story.id);
-          if (i >= 0) state.stories[i] = p.story;
-          else state.stories.push(p.story);
-          saveState();
-          renderStoriesList();
-        } else if (p.type === 'DELETE_STORY' && p.storyId) {
-          state.stories = state.stories.filter((s) => s.id !== p.storyId);
-          saveState();
-          viewerQueue = viewerQueue.filter((s) => s.id !== p.storyId);
-          if (!document.getElementById('storyViewerModal').classList.contains('hidden')) {
-            if (viewerQueue.length) showViewerStory();
-            else closeStoryViewer();
-          }
-          renderStoriesList();
-        } else if (p.type === 'STATE_REQUEST' && state.currentUserId) {
-          broadcast({
-            type: 'STATE_SYNC',
-            users: state.users,
-            chats: state.chats,
-            stories: state.stories
-          });
-        } else if (p.type === 'STATE_SYNC') {
-          state.users = { ...p.users, ...state.users };
-          state.chats = { ...p.chats, ...state.chats };
-          const map = new Map(state.stories.map((s) => [s.id, s]));
-          (p.stories || []).forEach((s) => map.set(s.id, s));
-          state.stories = Array.from(map.values());
-          saveState();
-          refreshUI();
-        }
-      };
-    }
-
-    // --- Başlangıç ---
-    loadState();
-    applyTheme();
-    renderAvatarPicker();
-    document.getElementById('authScreen')?.addEventListener('click', (e) => {
-      const btn = e.target?.closest('#tabRegister, #tabLogin');
-      if (!btn) return;
-      e.preventDefault();
-      e.stopPropagation();
-      switchAuthTab(btn.id === 'tabRegister' ? 'register' : 'login');
-    });
-    document.getElementById('tabRegister')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      switchAuthTab('register');
-    });
-    document.getElementById('tabLogin')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      switchAuthTab('login');
-    });
-    document.getElementById('logoutBtn')?.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      logout();
-    });
-    if (state.currentUserId && state.users[state.currentUserId]) {
-      enterApp();
-    }
   </script>
 </body>
 </html>
